@@ -1,18 +1,30 @@
 {
   "name": "Daily Guide \u2014 Personal Routine Tracker",
   "short_name": "Daily Guide",
-  "description": "Personal daily tracker for vegetarian diet, guided workouts, and 20-minute speaking practice.",
+  "description": "Personal daily tracker for vegetarian diet, guided Reels workouts, and 20-minute speaking practice.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#090d16",
   "theme_color": "#2563eb",
   "icons": [
     {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "./icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }
