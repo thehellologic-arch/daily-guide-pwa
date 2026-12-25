@@ -1,0 +1,2672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Daily Guide — Personal Routine Tracker</title>
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Daily Guide" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --placeholder: #94a3b8;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #eff6ff;
+      --secondary-foreground: #1e3a8a;
+      --accent: #dbeafe;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #3b82f6;
+      --chart-2: #10b981;
+      --chart-3: #f59e0b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #090d16;
+        --content: #090d16;
+        --card: #111827;
+        --sidebar: #0f172a;
+        --card-border: #1f2937;
+        --border: #334155;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #1e293b;
+        --secondary-foreground: #e2e8f0;
+        --accent: #1d4ed8;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-1: #60a5fa;
+        --chart-2: #34d399;
+        --chart-3: #fbbf24;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tap-active:active { transform: scale(0.985); }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ring-track { stroke: var(--border); opacity: 0.45; }
+    .ring-progress { transition: stroke-dashoffset 0.35s ease; }
+    .reels-track {
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+    .reel-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      height: 100%;
+      width: 100%;
+      flex: 0 0 100%;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div id="app" class="h-[100dvh] w-full flex flex-col items-center justify-center sm:py-3 sm:px-3 overflow-hidden">
+    <!-- Phone Container -->
+    <div class="w-full max-w-[440px] h-full sm:h-[min(100%,860px)] flex flex-col bg-[var(--background)] sm:bg-[var(--content)] sm:border sm:border-[var(--border)] sm:rounded-[28px] sm:shadow-sm overflow-hidden">
+
+      <!-- Fixed Top Header -->
+      <header class="shrink-0 z-30 bg-[var(--card)] border-b border-[var(--card-border)] px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-2.5">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 id="headerTitle" class="text-base font-semibold tracking-tight truncate">Daily Guide</h1>
+              <span id="dayFocusBadge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium whitespace-nowrap">Push + Core</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5 tabular-nums">
+              <span id="headerProgressText">0 / 0 done today</span> · Target: ~2,100 kcal · 130–150g protein
+            </p>
+          </div>
+          <button id="openProfileBtn" type="button" title="Plan profile & rules"
+            class="shrink-0 w-9 h-9 rounded-full border border-[var(--border)] bg-[var(--background)] flex items-center justify-center text-[var(--foreground)] hover:opacity-80 tap-active">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+          </button>
+        </div>
+
+        <!-- Day Selector Strip -->
+        <div id="dayStrip" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- Thin Progress Bar -->
+        <div class="mt-2.5 h-1.5 w-full rounded-full bg-[var(--secondary)] overflow-hidden">
+          <div id="topProgressBar" class="h-full rounded-full bg-[var(--primary)] transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content (ONLY this region scrolls) -->
+      <main id="mainContent" class="flex-1 min-h-0 px-4 py-4 pb-6 space-y-4 overflow-y-auto overscroll-contain"></main>
+
+      <!-- Fixed Native-Style Bottom Tab Bar -->
+      <nav aria-label="Primary navigation" class="shrink-0 z-30 bg-[var(--card)] border-t border-[var(--card-border)] px-2 pt-2 pb-[calc(0.65rem+env(safe-area-inset-bottom))] grid grid-cols-4 gap-1 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+        <button data-tab="today" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-xs font-medium tap-active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Today</span>
+        </button>
+        <button data-tab="workout" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-xs font-medium tap-active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 5v14M3 8v8M21 8v8M6 12h12"/></svg>
+          <span>Workout</span>
+        </button>
+        <button data-tab="speak" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-xs font-medium tap-active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>Speak</span>
+        </button>
+        <button data-tab="analyze" class="nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-xs font-medium tap-active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="10"/></svg>
+          <span>Analyze</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Modal / Bottom Sheet Backdrop -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-40 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modalSheet" class="w-full max-w-[440px] max-h-[85vh] overflow-y-auto bg-[var(--card)] border border-[var(--border)] rounded-t-3xl sm:rounded-2xl p-5 fade-in"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[var(--foreground)] text-[var(--background)] text-xs font-medium shadow-lg whitespace-nowrap"></div>
+
+  <script>
+    // =========================================================
+    // EXACT 7-DAY PLAN DATA FROM UPLOADED PDF
+    // =========================================================
+    const PLAN_META = {
+      profile: "Male, 30 yrs · 80 kg · 175 cm · Vegetarian · Home workouts",
+      goal: "Reduce belly fat, build strength, and work toward visible abs.",
+      equipment: [
+        "Pull-up bar",
+        "Lifeline full-body workout machine",
+        "Pair of 7.5 kg dumbbells",
+        "Skipping rope",
+        "Resistance / stretching band",
+        "Yoga mat"
+      ],
+      targets: {
+        kcal: "~2,100 kcal",
+        protein: "130–150 g protein",
+        stepsMin: 8000,
+        stepsMax: 10000,
+        sleep: "7–9 hours"
+      },
+      foodRules: [
+        "Use measured portions rather than eating freely from packets.",
+        "Include a protein source at every main meal.",
+        "Choose low-oil cooking most days; include vegetables and fruit daily.",
+        "Whey is optional if it suits you.",
+        "Keep water available through the day; drink more around sweating/heat."
+      ],
+      safety: "Start with controlled form and stop any exercise causing sharp pain, dizziness, or unusual breathlessness. Secure the pull-up bar before use. Only perform familiar Lifeline machine attachments safely.",
+      progressRule: "Follow the plan consistently for 2–3 weeks before changing calories. If average weight and waist aren't trending down, review portions and activity rather than drastic cuts."
+    };
+
+    const DAILY_CHECKLIST = [
+      { id: "chk_meals", label: "Followed planned meals & included protein in each main meal" },
+      { id: "chk_workout", label: "Completed scheduled workout or recovery activity" },
+      { id: "chk_steps", label: "Hit 8,000–10,000 steps across the day" },
+      { id: "chk_speak", label: "Completed 20-min speaking practice & saved recording" },
+      { id: "chk_water", label: "Drank water regularly; ate vegetables & fruit" },
+      { id: "chk_sleep", label: "Consistent sleep routine (7–9 hours target)" }
+    ];
+
+    const SKIP_REASONS = [
+      "Low energy",
+      "No time",
+      "Equipment busy",
+      "Pain / needed rest",
+      "Swapped / ate out",
+      "Forgot"
+    ];
+
+    const WEEK_PLAN = {
+      mon: {
+        id: "mon", short: "Mon", name: "Monday", focus: "Push + Core", type: "workout",
+        meals: [
+          { id: "m_wake", time: "7:30 AM", label: "Wake Up Routine", text: "Drink water; get a little daylight.", pillar: "routine" },
+          { id: "m_bf", time: "8:00 AM", label: "Breakfast", text: "2 moong-dal chillas with paneer filling; curd on the side.", pillar: "diet" },
+          { id: "m_snk", time: "11:00 AM", label: "Mid-Morning Snack", text: "Greek yogurt / high-protein curd and 1 apple.", pillar: "diet" },
+          { id: "m_lun", time: "1:30 PM", label: "Lunch", text: "Soya chunks (40–50 g dry weight before cooking), 2 rotis and salad.", pillar: "diet" },
+          { id: "m_pre", time: "4:45 PM", label: "Pre-Workout Snack", text: "1 banana.", pillar: "diet" },
+          { id: "m_post", time: "7:15 PM", label: "Post-Workout Protein", text: "1 scoop whey in water or milk.", pillar: "diet" },
+          { id: "m_din", time: "8:00 PM", label: "Dinner", text: "Tofu or paneer, 2 rotis and cooked vegetables.", pillar: "diet" },
+          { id: "m_slp", time: "10:30 PM", label: "Wind Down & Sleep", text: "Screen off; aim for 7–9 hours of sleep.", pillar: "routine" }
+        ],
+        exercises: [
+          { id: "ex_jj", name: "Form Check Warm-Up: Jumping Jacks", kind: "video_timer", sets: 1, durationSec: 30, note: "30s default form-check warm-up—adjust duration anytime below.", equipment: "Bodyweight" },
+          { id: "ex_pu", name: "Push-Ups", kind: "sets_reps", sets: 3, targetReps: "10–12", defaultReps: 12, restSec: 60, note: "Use incline if needed. Keep core tight and controlled form.", equipment: "Bodyweight" },
+          { id: "ex_dfp", name: "Dumbbell Floor Press", kind: "sets_weighted", sets: 3, targetReps: "12", defaultReps: 12, defaultKg: 7.5, restSec: 60, note: "Press smoothly from floor using 7.5 kg dumbbells.", equipment: "7.5 kg DBs" },
+          { id: "ex_dsp", name: "Dumbbell Shoulder Press", kind: "sets_weighted", sets: 3, targetReps: "10", defaultReps: 10, defaultKg: 7.5, restSec: 60, note: "Avoid arching lower back; press overhead with control.", equipment: "7.5 kg DBs" },
+          { id: "ex_tri", name: "Triceps Extensions", kind: "sets_weighted", sets: 3, targetReps: "12", defaultReps: 12, defaultKg: 7.5, restSec: 45, note: "Keep elbows tucked close.", equipment: "Dumbbell / Band" },
+          { id: "ex_rc", name: "Reverse Crunches", kind: "sets_reps", sets: 3, targetReps: "15", defaultReps: 15, restSec: 45, note: "Curl hips off mat slowly; avoid swinging.", equipment: "Yoga mat" },
+          { id: "ex_pl", name: "Plank", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30–45 sec", restSec: 45, note: "Neutral spine, squeeze glutes and abs.", equipment: "Yoga mat" },
+          { id: "ex_core_clip", name: "30-Second Core Challenge", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 45, note: "Belly-fat / core finisher clip—watch the Short below, then hit Start Set Timer (30s default).", equipment: "Yoga mat", clipUrl: "https://www.youtube.com/shorts/KZc3LI5HT_A" }
+        ],
+        comm: {
+          topic: "The person I want to become",
+          task: "Speak for 5 minutes about the kind of person you want to be, why it matters and one action you will take this week."
+        }
+      },
+      tue: {
+        id: "tue", short: "Tue", name: "Tuesday", focus: "Back + Biceps", type: "workout",
+        meals: [
+          { id: "m_wake", time: "7:30 AM", label: "Wake Up Routine", text: "Drink water; get a little daylight.", pillar: "routine" },
+          { id: "m_bf", time: "8:00 AM", label: "Breakfast", text: "Oats with milk, whey and a small portion of nuts.", pillar: "diet" },
+          { id: "m_snk", time: "11:00 AM", label: "Mid-Morning Snack", text: "Roasted chana and 1 fruit.", pillar: "diet" },
+          { id: "m_lun", time: "1:30 PM", label: "Lunch", text: "Dal, 2 rotis, curd and salad.", pillar: "diet" },
+          { id: "m_pre", time: "4:45 PM", label: "Pre-Workout Snack", text: "Banana.", pillar: "diet" },
+          { id: "m_post", time: "7:15 PM", label: "Post-Workout Protein", text: "Whey protein.", pillar: "diet" },
+          { id: "m_din", time: "8:00 PM", label: "Dinner", text: "Paneer / tofu bhurji, 2 rotis and vegetables.", pillar: "diet" },
+          { id: "m_slp", time: "10:30 PM", label: "Wind Down & Sleep", text: "Screen off; aim for 7–9 hours of sleep.", pillar: "routine" }
+        ],
+        exercises: [
+          { id: "ex_pull", name: "Pull-Ups (or Band-Assisted)", kind: "sets_reps", sets: 3, targetReps: "RIR 1–2", defaultReps: 6, restSec: 90, note: "Secure pull-up bar before use. Leave 1–2 reps in reserve.", equipment: "Pull-up bar" },
+          { id: "ex_row", name: "One-Arm Dumbbell Rows", kind: "sets_weighted", sets: 3, targetReps: "12 / side", defaultReps: 12, defaultKg: 7.5, restSec: 60, note: "12 reps each side. Pull elbow toward hip.", equipment: "7.5 kg DB" },
+          { id: "ex_lat", name: "Lifeline Machine Row / Pulldown", kind: "sets_weighted", sets: 3, targetReps: "12", defaultReps: 12, defaultKg: 25, restSec: 60, progressiveTargets: [{ reps: 15, kg: 20 }, { reps: 12, kg: 25 }, { reps: 10, kg: 30 }], note: "Track exact kg per set—aim for progressive overload over weeks.", equipment: "Lifeline machine" },
+          { id: "ex_curl", name: "Dumbbell Curls", kind: "sets_weighted", sets: 3, targetReps: "12", defaultReps: 12, defaultKg: 7.5, restSec: 45, note: "No swinging; lower slowly.", equipment: "7.5 kg DBs" },
+          { id: "ex_hcurl", name: "Hammer Curls", kind: "sets_weighted", sets: 2, targetReps: "12", defaultReps: 12, defaultKg: 7.5, restSec: 45, note: "Neutral grip throughout.", equipment: "7.5 kg DBs" },
+          { id: "ex_dbug", name: "Dead Bug", kind: "sets_reps", sets: 3, targetReps: "10 / side", defaultReps: 10, restSec: 45, note: "Press lower back flat into the mat.", equipment: "Yoga mat" }
+        ],
+        comm: {
+          topic: "A difficult situation I handled",
+          task: "Tell one real story: situation → challenge → what you did → result → what you learned."
+        }
+      },
+      wed: {
+        id: "wed", short: "Wed", name: "Wednesday", focus: "Cardio + Core", type: "workout",
+        meals: [
+          { id: "m_wake", time: "7:30 AM", label: "Wake Up Routine", text: "Drink water; get a little daylight.", pillar: "routine" },
+          { id: "m_bf", time: "8:00 AM", label: "Breakfast", text: "Oats with whey and milk; add fruit.", pillar: "diet" },
+          { id: "m_snk", time: "11:00 AM", label: "Mid-Morning Snack", text: "Curd / Greek yogurt.", pillar: "diet" },
+          { id: "m_lun", time: "1:30 PM", label: "Lunch", text: "Rajma, 2 rotis or a moderate rice portion, salad and curd.", pillar: "diet" },
+          { id: "m_pre", time: "4:45 PM", label: "Pre-Workout Snack", text: "Banana or fruit.", pillar: "diet" },
+          { id: "m_post", time: "7:15 PM", label: "Post-Workout Protein", text: "Whey protein if needed to meet your protein target.", pillar: "diet" },
+          { id: "m_din", time: "8:00 PM", label: "Dinner", text: "Tofu / paneer with vegetables and 1–2 rotis.", pillar: "diet" },
+          { id: "m_slp", time: "10:30 PM", label: "Wind Down & Sleep", text: "Screen off; aim for 7–9 hours of sleep.", pillar: "routine" }
+        ],
+        exercises: [
+          { id: "ex_skip", name: "Skipping Rope", kind: "sets_timer", sets: 5, durationSec: 60, targetLabel: "1 min round", restSec: 45, note: "Easy recovery between each of the 5 rounds.", equipment: "Skipping rope" },
+          { id: "ex_mc", name: "Mountain Climbers", kind: "sets_reps", sets: 3, targetReps: "20", defaultReps: 20, restSec: 45, note: "Brisk pace while keeping hips level.", equipment: "Yoga mat" },
+          { id: "ex_bc", name: "Bicycle Crunches", kind: "sets_reps", sets: 3, targetReps: "20", defaultReps: 20, restSec: 45, note: "Controlled twist; don't pull neck.", equipment: "Yoga mat" },
+          { id: "ex_lr", name: "Leg Raises", kind: "sets_reps", sets: 3, targetReps: "12", defaultReps: 12, restSec: 45, note: "Lower slowly without arching back.", equipment: "Yoga mat" },
+          { id: "ex_pl", name: "Plank", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 45, note: "Hold steady breathing.", equipment: "Yoga mat" },
+          { id: "ex_str", name: "Gentle Stretching", kind: "sets_timer", sets: 1, durationSec: 480, targetLabel: "8–10 min", restSec: 0, note: "Cool down: hamstrings, hips, chest, shoulders.", equipment: "Yoga mat / Band" }
+        ],
+        comm: {
+          topic: "Explain a technical topic simply",
+          task: "Explain one work/technology concept as if speaking to a non-technical friend. Avoid jargon; use one everyday example."
+        }
+      },
+      thu: {
+        id: "thu", short: "Thu", name: "Thursday", focus: "Legs + Shoulders", type: "workout",
+        meals: [
+          { id: "m_wake", time: "7:30 AM", label: "Wake Up Routine", text: "Drink water; get a little daylight.", pillar: "routine" },
+          { id: "m_bf", time: "8:00 AM", label: "Breakfast", text: "Besan / moong chilla with curd.", pillar: "diet" },
+          { id: "m_snk", time: "11:00 AM", label: "Mid-Morning Snack", text: "Whey or high-protein curd and fruit.", pillar: "diet" },
+          { id: "m_lun", time: "1:30 PM", label: "Lunch", text: "Chole or dal, 2 rotis and salad.", pillar: "diet" },
+          { id: "m_pre", time: "4:45 PM", label: "Pre-Workout Snack", text: "Banana.", pillar: "diet" },
+          { id: "m_post", time: "7:15 PM", label: "Post-Workout Protein", text: "Whey protein.", pillar: "diet" },
+          { id: "m_din", time: "8:00 PM", label: "Dinner", text: "Paneer / tofu, vegetables and 1–2 rotis.", pillar: "diet" },
+          { id: "m_slp", time: "10:30 PM", label: "Wind Down & Sleep", text: "Screen off; aim for 7–9 hours of sleep.", pillar: "routine" }
+        ],
+        exercises: [
+          { id: "ex_sq", name: "Bodyweight Squats", kind: "sets_reps", sets: 3, targetReps: "15", defaultReps: 15, restSec: 60, note: "Full controlled depth, heels flat.", equipment: "Bodyweight" },
+          { id: "ex_rdl", name: "Dumbbell Romanian Deadlift", kind: "sets_weighted", sets: 3, targetReps: "12", defaultReps: 12, defaultKg: 7.5, restSec: 60, note: "Hinge at hips, flat back, feel hamstring stretch.", equipment: "7.5 kg DBs" },
+          { id: "ex_lunge", name: "Reverse Lunges", kind: "sets_reps", sets: 3, targetReps: "10 / leg", defaultReps: 10, restSec: 60, note: "10 reps each leg; step back gently.", equipment: "Bodyweight" },
+          { id: "ex_calf", name: "Calf Raises", kind: "sets_reps", sets: 3, targetReps: "20", defaultReps: 20, restSec: 45, note: "Pause briefly at the top.", equipment: "Bodyweight" },
+          { id: "ex_latr", name: "Dumbbell Lateral Raises", kind: "sets_weighted", sets: 3, targetReps: "12", defaultReps: 12, defaultKg: 7.5, restSec: 45, note: "Raise to shoulder height with slight elbow bend.", equipment: "7.5 kg DBs" },
+          { id: "ex_sp", name: "Shoulder Press", kind: "sets_weighted", sets: 2, targetReps: "10", defaultReps: 10, defaultKg: 7.5, restSec: 60, note: "Controlled overhead press.", equipment: "7.5 kg DBs" },
+          { id: "ex_spl", name: "Side Plank (Both Sides)", kind: "sets_timer", sets: 2, durationSec: 30, targetLabel: "30 sec / side", restSec: 30, note: "Do 30 sec each side per set.", equipment: "Yoga mat" }
+        ],
+        comm: {
+          topic: "Someone who influenced me",
+          task: "Describe the person, what you admire, one specific example and how you apply that lesson."
+        }
+      },
+      fri: {
+        id: "fri", short: "Fri", name: "Friday", focus: "Full Body", type: "workout",
+        meals: [
+          { id: "m_wake", time: "7:30 AM", label: "Wake Up Routine", text: "Drink water; get a little daylight.", pillar: "routine" },
+          { id: "m_bf", time: "8:00 AM", label: "Breakfast", text: "Paneer-stuffed chilla or paneer sandwich on whole-wheat bread.", pillar: "diet" },
+          { id: "m_snk", time: "11:00 AM", label: "Mid-Morning Snack", text: "Roasted chana / curd and fruit.", pillar: "diet" },
+          { id: "m_lun", time: "1:30 PM", label: "Lunch", text: "Soya or dal, 2 rotis, vegetables and salad.", pillar: "diet" },
+          { id: "m_pre", time: "4:45 PM", label: "Pre-Workout Snack", text: "Banana.", pillar: "diet" },
+          { id: "m_post", time: "7:15 PM", label: "Post-Workout Protein", text: "Whey protein.", pillar: "diet" },
+          { id: "m_din", time: "8:00 PM", label: "Dinner", text: "Tofu / paneer, vegetables and 1–2 rotis.", pillar: "diet" },
+          { id: "m_slp", time: "10:30 PM", label: "Wind Down & Sleep", text: "Screen off; aim for 7–9 hours of sleep.", pillar: "routine" }
+        ],
+        exercises: [
+          { id: "ex_dsq", name: "Dumbbell Squats", kind: "sets_weighted", sets: 3, targetReps: "12", defaultReps: 12, defaultKg: 7.5, restSec: 60, note: "Hold dumbbells at sides or shoulders.", equipment: "7.5 kg DBs" },
+          { id: "ex_pu", name: "Push-Ups", kind: "sets_reps", sets: 3, targetReps: "10", defaultReps: 10, restSec: 60, note: "Clean chest-to-floor form.", equipment: "Bodyweight" },
+          { id: "ex_row", name: "Dumbbell Rows", kind: "sets_weighted", sets: 3, targetReps: "12", defaultReps: 12, defaultKg: 7.5, restSec: 60, note: "Keep torso steady, squeeze shoulder blades.", equipment: "7.5 kg DBs" },
+          { id: "ex_life", name: "Lifeline Chest Press or Row", kind: "sets_weighted", sets: 3, targetReps: "12", defaultReps: 12, defaultKg: 25, restSec: 60, note: "Use only familiar Lifeline attachments safely.", equipment: "Lifeline machine" },
+          { id: "ex_curl", name: "Dumbbell Curls", kind: "sets_weighted", sets: 2, targetReps: "12", defaultReps: 12, defaultKg: 7.5, restSec: 45, note: "Controlled tempo.", equipment: "7.5 kg DBs" },
+          { id: "ex_otri", name: "Overhead Triceps Extensions", kind: "sets_weighted", sets: 2, targetReps: "12", defaultReps: 12, defaultKg: 7.5, restSec: 45, note: "Full stretch at bottom.", equipment: "7.5 kg DB" },
+          { id: "ex_pl", name: "Plank", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30–45 sec", restSec: 45, note: "Brace core firmly.", equipment: "Yoga mat" }
+        ],
+        comm: {
+          topic: "An opinion I can explain",
+          task: "Choose a simple topic. State your view, give two reasons and acknowledge one opposing view respectfully."
+        }
+      },
+      sat: {
+        id: "sat", short: "Sat", name: "Saturday", focus: "Active Recovery", type: "recovery",
+        meals: [
+          { id: "m_wake", time: "7:30 AM", label: "Wake Up Routine", text: "Drink water; get a little daylight.", pillar: "routine" },
+          { id: "m_bf", time: "8:00 AM", label: "Breakfast", text: "Oats or chilla with a protein source.", pillar: "diet" },
+          { id: "m_snk", time: "11:00 AM", label: "Mid-Morning Snack", text: "Fruit and curd.", pillar: "diet" },
+          { id: "m_lun", time: "1:30 PM", label: "Lunch", text: "Dal / rajma / chole, 2 rotis, vegetables and salad.", pillar: "diet" },
+          { id: "m_pre", time: "4:45 PM", label: "Evening Snack", text: "Fruit or a small handful of roasted chana.", pillar: "diet" },
+          { id: "m_post", time: "7:15 PM", label: "Protein Top-Up", text: "Whey only if needed for protein target.", pillar: "diet" },
+          { id: "m_din", time: "8:00 PM", label: "Dinner", text: "Tofu / paneer with vegetables and 1–2 rotis.", pillar: "diet" },
+          { id: "m_slp", time: "10:30 PM", label: "Wind Down & Sleep", text: "Screen off; aim for 7–9 hours of sleep.", pillar: "routine" }
+        ],
+        exercises: [
+          { id: "ex_walk", name: "Comfortable Walk", kind: "sets_timer", sets: 1, durationSec: 1800, targetLabel: "30–45 min", restSec: 0, note: "Easy pace outdoors or indoors. No hard strength session today.", equipment: "Walk" },
+          { id: "ex_mob", name: "Mobility / Stretching", kind: "sets_timer", sets: 1, durationSec: 600, targetLabel: "10–15 min", restSec: 0, note: "Focus on hips, thoracic spine, and shoulders.", equipment: "Yoga mat" },
+          { id: "ex_band", name: "Optional Easy Band Work", kind: "sets_reps", sets: 2, targetReps: "12 easy", defaultReps: 12, restSec: 30, note: "Light band pull-aparts or shoulder dislocates.", equipment: "Band" }
+        ],
+        comm: {
+          topic: "A funny or memorable incident",
+          task: "Tell the story with a clear beginning, build-up and ending. Focus on details that help the listener picture it."
+        }
+      },
+      sun: {
+        id: "sun", short: "Sun", name: "Sunday", focus: "Rest + Review", type: "rest",
+        meals: [
+          { id: "m_wake", time: "7:30 AM", label: "Wake Up Routine", text: "Drink water; get a little daylight.", pillar: "routine" },
+          { id: "m_bf", time: "8:00 AM", label: "Breakfast", text: "Your preferred high-protein vegetarian breakfast (e.g. moong chilla and curd).", pillar: "diet" },
+          { id: "m_snk", time: "11:00 AM", label: "Mid-Morning Snack", text: "Fruit and curd.", pillar: "diet" },
+          { id: "m_lun", time: "1:30 PM", label: "Lunch", text: "Home-cooked dal / beans, roti or rice, vegetables and salad.", pillar: "diet" },
+          { id: "m_pre", time: "4:45 PM", label: "Evening Snack", text: "Light snack; keep portions comfortable.", pillar: "diet" },
+          { id: "m_din", time: "8:00 PM", label: "Dinner", text: "Paneer / tofu or dal with vegetables and roti. Keep protein consistent.", pillar: "diet" },
+          { id: "m_slp", time: "10:30 PM", label: "Wind Down & Sleep", text: "Screen off; aim for 7–9 hours of sleep.", pillar: "routine" }
+        ],
+        exercises: [
+          { id: "ex_restwalk", name: "Optional Easy Walk & Gentle Stretch", kind: "sets_timer", sets: 1, durationSec: 900, targetLabel: "15+ min (optional)", restSec: 0, note: "Full rest from structured training today.", equipment: "Bodyweight" },
+          { id: "ex_review", name: "Weekly Progress Review", kind: "sets_reps", sets: 1, targetReps: "Log in Analyze", defaultReps: 1, restSec: 0, note: "Record weekly average weight, waist at navel, energy & workout performance.", equipment: "Analyze Tab" }
+        ],
+        comm: {
+          topic: "Five minutes without a script",
+          task: "Speak spontaneously about your week: one win, one difficulty, one thing you learned and one goal for next week."
+        }
+      }
+    };
+
+    const DAY_ORDER = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+    const STORAGE_KEY = "daily_guide_tracker_v1";
+
+    const MORNING_ROUTINE_CLIP_URL = "https://www.youtube.com/shorts/yA8MWqjze2k";
+    const MORNING_ROUTINE_TITLE = "6 Minute Morning Routine (@SnaaYoga)";
+    const MORNING_ROUTINE_EXERCISES = [
+      { id: "ex_mr_pump", name: "Pump Stretch", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "From the 6-Minute Morning Routine Short (3 sets × 30s default).", clipUrl: MORNING_ROUTINE_CLIP_URL, clipTitle: MORNING_ROUTINE_TITLE },
+      { id: "ex_mr_wgs", name: "World's Greatest Stretch", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "Open hips, thoracic spine, and hamstrings (3 sets × 30s default).", clipUrl: MORNING_ROUTINE_CLIP_URL, clipTitle: MORNING_ROUTINE_TITLE },
+      { id: "ex_mr_yogi", name: "Yogi Squat", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "Hold deep squat with upright chest (3 sets × 30s default).", clipUrl: MORNING_ROUTINE_CLIP_URL, clipTitle: MORNING_ROUTINE_TITLE },
+      { id: "ex_mr_crab", name: "Crab Pulses", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "Controlled pulses for shoulders, glutes, and core (3 sets × 30s default).", clipUrl: MORNING_ROUTINE_CLIP_URL, clipTitle: MORNING_ROUTINE_TITLE },
+      { id: "ex_mr_wipers", name: "Windshield Wipers", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "Side-to-side hip and lower-back mobility (3 sets × 30s default).", clipUrl: MORNING_ROUTINE_CLIP_URL, clipTitle: MORNING_ROUTINE_TITLE }
+    ];
+
+    const ABS_CLIP_EXERCISE = {
+      id: "ex_abs_clip",
+      name: "6-Pack Abs & Core Clip",
+      kind: "sets_timer",
+      sets: 3,
+      durationSec: 30,
+      targetLabel: "30 sec",
+      restSec: 30,
+      equipment: "Yoga mat",
+      note: "Follow the moves in the Short (3 sets × 30s default). Remember: abs moves strengthen the core while your calorie deficit + steps burn overall belly fat.",
+      clipUrl: "https://www.youtube.com/shorts/deKfgYQm_hU",
+      clipTitle: "Ready to Build Stronger 6-Pack Abs? (@sassfitness)"
+    };
+
+    const COMM_STAGES = [
+      { id: "warmup", title: "1. Warm-up", durationSec: 300, hint: "Talk freely about the topic for 5 minutes—no judgment, just loosen up." },
+      { id: "record", title: "2. Record Take 1", durationSec: 300, hint: "Record a 5-minute video take. Keep eyes on the camera lens." },
+      { id: "playback", title: "3. Playback & Analyze", durationSec: 300, hint: "Watch back and check eye contact, clarity, and filler words." },
+      { id: "rerecord", title: "4. Re-Record Take 2", durationSec: 300, hint: "Apply one tweak from your playback review and record again." }
+    ];
+
+    // =========================================================
+    // STATE MANAGEMENT
+    // =========================================================
+    const DEFAULT_SINGLE_SET_SEC = 30;
+
+    const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
+
+    // Prepend the daily 6-Minute Morning Routine (5 exercises × 3 sets) to every day
+    DAY_ORDER.forEach(dId => {
+      if (WEEK_PLAN[dId] && Array.isArray(WEEK_PLAN[dId].exercises)) {
+        WEEK_PLAN[dId].exercises = [
+          ...deepClone(MORNING_ROUTINE_EXERCISES),
+          ...WEEK_PLAN[dId].exercises
+        ];
+      }
+    });
+
+    // Add 6-Pack Abs & Core Short on Mon / Wed / Fri (core & full-body days)
+    ["mon", "wed", "fri"].forEach(dId => {
+      if (WEEK_PLAN[dId] && Array.isArray(WEEK_PLAN[dId].exercises)) {
+        WEEK_PLAN[dId].exercises.push(deepClone(ABS_CLIP_EXERCISE));
+      }
+    });
+
+    // Give Monday's first core clip its full title
+    const monCoreClip = WEEK_PLAN.mon.exercises.find(e => e.id === "ex_core_clip");
+    if (monCoreClip) monCoreClip.clipTitle = "Forget Planks! 30-Second Core Challenge";
+
+    const BASE_WEEK_PLAN = deepClone(WEEK_PLAN);
+
+    function getTodayId() {
+      return ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][new Date().getDay()];
+    }
+
+    function defaultState() {
+      return {
+        selectedDay: getTodayId(),
+        activeTab: "today",
+        customTimers: {}, // timerKey -> seconds chosen by user
+        plan: deepClone(BASE_WEEK_PLAN),
+        days: {}, // dayId -> { meals: {id: {status, reason, ts}}, exercises: {id: {status, reason, sets: [{done, reps, kg}], videoSaved}}, comm: {stageDone: {}, rating: 0, checks: {}, note: "", status, reason, ts}, steps: 0, water: 0, checklist: {} }
+        weeklyMetrics: {
+          avgWeight: "80.0",
+          waistCm: "",
+          energyNotes: ""
+        },
+        demoLoaded: false
+      };
+    }
+
+    function applyPlanFromState(st) {
+      if (st.plan && typeof st.plan === "object") {
+        // Ensure Monday includes the new 30s Core Challenge clip if migrating from v1
+        if (st.plan.mon && Array.isArray(st.plan.mon.exercises)) {
+          const hasClip = st.plan.mon.exercises.some(e => e.id === "ex_core_clip");
+          if (!hasClip && !st.seededClipV2) {
+            st.plan.mon.exercises.push(deepClone(BASE_WEEK_PLAN.mon.exercises.find(e => e.id === "ex_core_clip")));
+            st.seededClipV2 = true;
+          }
+          const mc = st.plan.mon.exercises.find(e => e.id === "ex_core_clip");
+          if (mc && !mc.clipTitle) mc.clipTitle = "Forget Planks! 30-Second Core Challenge";
+          // Upgrade old 10s Jumping Jacks default to 30s once
+          const jj = st.plan.mon.exercises.find(e => e.id === "ex_jj");
+          if (jj && jj.durationSec === 10 && !st.upgraded30s) {
+            jj.durationSec = 30;
+            jj.note = "30s default form-check warm-up—adjust duration anytime below.";
+            st.upgraded30s = true;
+          }
+        }
+        // One-time migration: prepend the 5 Morning Routine moves (3 sets × 30s each) with clip
+        if (!st.seededMorningRoutineV3) {
+          DAY_ORDER.forEach(dId => {
+            if (st.plan[dId] && Array.isArray(st.plan[dId].exercises)) {
+              const existingIds = new Set(st.plan[dId].exercises.map(e => e.id));
+              const toAdd = MORNING_ROUTINE_EXERCISES.filter(e => !existingIds.has(e.id));
+              if (toAdd.length) {
+                st.plan[dId].exercises = [...deepClone(toAdd), ...st.plan[dId].exercises];
+              }
+            }
+          });
+          st.seededMorningRoutineV3 = true;
+        }
+        // One-time migration: add 6-Pack Abs & Core Short on Mon / Wed / Fri
+        if (!st.seededAbsClipV4) {
+          ["mon", "wed", "fri"].forEach(dId => {
+            if (st.plan[dId] && Array.isArray(st.plan[dId].exercises)) {
+              if (!st.plan[dId].exercises.some(e => e.id === "ex_abs_clip")) {
+                st.plan[dId].exercises.push(deepClone(ABS_CLIP_EXERCISE));
+              }
+            }
+          });
+          st.seededAbsClipV4 = true;
+        }
+        DAY_ORDER.forEach(dId => {
+          if (st.plan[dId]) WEEK_PLAN[dId] = deepClone(st.plan[dId]);
+        });
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const merged = { ...defaultState(), ...parsed, customTimers: parsed.customTimers || {} };
+        if (!parsed.plan) merged.plan = deepClone(BASE_WEEK_PLAN);
+        applyPlanFromState(merged);
+        // Always open on today's actual weekday whenever the app is launched
+        merged.selectedDay = getTodayId();
+        return merged;
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let activeWorkoutIdx = 0;
+    let workoutViewMode = "reels"; // "reels" | "list"
+    let reelTopMode = "clip"; // "clip" | "timer"
+    let reelScrollTimer = null;
+    let isProgrammaticReelScroll = false;
+    let activeCommStageIdx = 0;
+    let timelineExpanded = true;
+
+    // Timer & MediaRecorder ephemeral state
+    let timerInterval = null;
+    let timerState = { key: null, remaining: 0, total: 0, running: false, label: "" };
+    let restInterval = null;
+    let restState = { active: false, remaining: 0, total: 60 };
+    let mediaStream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let recordingMode = "video"; // "video" | "audio"
+    let activeRecordKey = null;
+    let recordedUrls = {}; // key -> blob URL (session memory only)
+    let recordedMedia = {}; // key -> { url, type: "video"|"audio", name }
+    let mediaErrors = {}; // key -> friendly explanation string
+
+    function saveState() {
+      try {
+        state.plan = deepClone(WEEK_PLAN);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function extractYouTubeId(url) {
+      if (!url || typeof url !== "string") return null;
+      const m = url.match(/(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      return m ? m[1] : null;
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderClipCard(url, title) {
+      if (!url) return "";
+      const ytId = extractYouTubeId(url);
+      const safeUrl = escapeAttr(url);
+      const safeTitle = escapeAttr(title || "Reference Exercise Clip");
+      return `
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] overflow-hidden">
+          <div class="flex items-center justify-between gap-2 px-3 py-2.5 border-b border-[var(--card-border)]">
+            <div class="min-w-0 flex items-center gap-2">
+              <span class="shrink-0 w-6 h-6 rounded-md bg-[var(--error)] text-white flex items-center justify-center text-xs font-bold">▶</span>
+              <span class="text-xs font-semibold truncate">${safeTitle}</span>
+            </div>
+            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer"
+              class="shrink-0 px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap tap-active">Watch ↗</a>
+          </div>
+          ${ytId ? `
+            <div class="w-full aspect-video bg-black relative">
+              <iframe src="https://www.youtube-nocookie.com/embed/${ytId}?rel=0&playsinline=1"
+                title="${safeTitle}"
+                class="w-full h-full border-0"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen></iframe>
+            </div>
+            <div class="px-3 py-1.5 text-xs text-[var(--muted-foreground)] flex items-center justify-between gap-2 border-t border-[var(--card-border)]">
+              <span>Blank in preview? Tap <strong>Watch ↗</strong> to open the Short directly.</span>
+            </div>
+          ` : `
+            <div class="p-3 text-xs text-[var(--muted-foreground)] break-all">${safeUrl}</div>
+          `}
+        </div>
+      `;
+    }
+
+    function getTimerSec(key, fallbackSec) {
+      const v = state.customTimers && state.customTimers[key];
+      return (typeof v === "number" && v >= 5) ? v : (fallbackSec || DEFAULT_SINGLE_SET_SEC);
+    }
+
+    function setTimerSec(key, sec) {
+      const clamped = Math.max(5, Math.min(7200, Math.round(Number(sec) || DEFAULT_SINGLE_SET_SEC)));
+      if (!state.customTimers) state.customTimers = {};
+      state.customTimers[key] = clamped;
+      if (timerState.key === key && !timerState.running) {
+        timerState.remaining = clamped;
+        timerState.total = clamped;
+      }
+      saveState();
+      return clamped;
+    }
+
+    function renderDurationPicker(key, curSec, presets, stepSec) {
+      return `
+        <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">Set duration</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-durstep="-${stepSec}" data-durkey="${key}" class="dur-step-btn w-7 h-7 rounded-lg border border-[var(--border)] bg-[var(--card)] font-mono font-bold tap-active">−</button>
+              <input type="number" min="5" max="7200" step="5" data-durinput="${key}" value="${curSec}"
+                aria-label="Timer duration in seconds"
+                class="w-16 h-7 px-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-mono text-center tabular-nums" />
+              <span class="text-[var(--muted-foreground)]">s</span>
+              <button type="button" data-durstep="${stepSec}" data-durkey="${key}" class="dur-step-btn w-7 h-7 rounded-lg border border-[var(--border)] bg-[var(--card)] font-mono font-bold tap-active">+</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1 justify-center">
+            ${presets.map(p => `
+              <button type="button" data-durpreset="${p.sec}" data-durkey="${key}"
+                class="dur-preset-btn px-2 py-1 rounded-lg text-xs font-mono border tap-active
+                ${curSec === p.sec ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]'}">
+                ${p.label}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function ensureDay(dayId) {
+      if (!state.days[dayId]) {
+        state.days[dayId] = {
+          meals: {},
+          exercises: {},
+          comm: { stageDone: {}, rating: 0, checks: { eye: false, clarity: false, fillers: false, structure: false }, note: "", status: "pending", reason: "" },
+          steps: 0,
+          water: 0,
+          checklist: {}
+        };
+      }
+      return state.days[dayId];
+    }
+
+    function ensureExerciseLog(dayId, ex) {
+      const d = ensureDay(dayId);
+      if (!d.exercises[ex.id]) {
+        const sets = Array.from({ length: ex.sets }, (_, i) => {
+          const prog = ex.progressiveTargets && ex.progressiveTargets[i];
+          return {
+            done: false,
+            reps: prog ? prog.reps : (ex.defaultReps || 1),
+            kg: prog ? prog.kg : (ex.defaultKg || 0)
+          };
+        });
+        d.exercises[ex.id] = { status: "pending", reason: "", sets, videoSaved: false };
+      }
+      return d.exercises[ex.id];
+    }
+
+    // Gentle Web Audio chime
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2100);
+    }
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function stopAllTimers() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerState.running = false;
+      clearInterval(restInterval);
+      restInterval = null;
+    }
+
+    function stopRecordingStream() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        try { mediaRecorder.stop(); } catch (e) {}
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      isRecording = false;
+    }
+
+    // =========================================================
+    // BUILD FULL ORDERED DAILY QUEUE (BLIND MODE)
+    // =========================================================
+    function buildDayQueue(dayId) {
+      const plan = WEEK_PLAN[dayId];
+      const d = ensureDay(dayId);
+      const items = [];
+
+      // Insert meals in chronological order, workout at 6:00 PM, comm at 9:00 PM
+      plan.meals.forEach(m => {
+        if (m.time === "7:15 PM") {
+          const exDone = plan.exercises.filter(ex => (d.exercises[ex.id]?.status === "done")).length;
+          const exSkipped = plan.exercises.filter(ex => (d.exercises[ex.id]?.status === "skipped")).length;
+          const exStatus = (exDone + exSkipped === plan.exercises.length)
+            ? (exDone > 0 ? "done" : "skipped")
+            : "pending";
+          const uniqueClips = new Set(plan.exercises.filter(ex => !!ex.clipUrl).map(ex => ex.clipUrl));
+          const clipCount = uniqueClips.size;
+          items.push({
+            id: "block_workout",
+            time: "6:00 PM",
+            label: `Workout · ${plan.focus}`,
+            text: `${plan.exercises.length} guided steps (${exDone} done${exSkipped ? `, ${exSkipped} skipped` : ""})${clipCount ? ` · ▶ ${clipCount} clip${clipCount > 1 ? "s" : ""}` : ""}`,
+            pillar: "workout",
+            status: exStatus
+          });
+        }
+        if (m.time === "10:30 PM") {
+          items.push({
+            id: "block_comm",
+            time: "9:00 PM",
+            label: `Communication · 20 min`,
+            text: plan.comm.topic,
+            pillar: "comm",
+            status: d.comm.status || "pending",
+            reason: d.comm.reason || ""
+          });
+        }
+        const mLog = d.meals[m.id] || { status: "pending", reason: "" };
+        items.push({
+          id: m.id,
+          time: m.time,
+          label: m.label,
+          text: m.text,
+          pillar: m.pillar,
+          status: mLog.status,
+          reason: mLog.reason || ""
+        });
+      });
+      return items;
+    }
+
+    function getDayStats(dayId) {
+      const q = buildDayQueue(dayId);
+      const done = q.filter(i => i.status === "done").length;
+      const skipped = q.filter(i => i.status === "skipped").length;
+      return { total: q.length, done, skipped, pct: q.length ? Math.round((done / q.length) * 100) : 0 };
+    }
+
+    function findFirstPendingExIdx(dayId) {
+      const plan = WEEK_PLAN[dayId];
+      const d = ensureDay(dayId);
+      const idx = plan.exercises.findIndex(ex => (d.exercises[ex.id]?.status || "pending") === "pending");
+      return idx >= 0 ? idx : 0;
+    }
+
+    // =========================================================
+    // HEADER & DAY STRIP RENDERING
+    // =========================================================
+    function renderChrome() {
+      const plan = WEEK_PLAN[state.selectedDay];
+      const stats = getDayStats(state.selectedDay);
+      const todayId = getTodayId();
+      document.getElementById("dayFocusBadge").textContent = plan.focus;
+      document.getElementById("headerProgressText").textContent = `${plan.name}${state.selectedDay === todayId ? " (Today)" : ""} · ${stats.done}/${stats.total} (${stats.pct}%)`;
+      document.getElementById("topProgressBar").style.width = `${stats.pct}%`;
+
+      const strip = document.getElementById("dayStrip");
+      strip.innerHTML = DAY_ORDER.map(dayId => {
+        const dp = WEEK_PLAN[dayId];
+        const ds = getDayStats(dayId);
+        const active = dayId === state.selectedDay;
+        const isToday = dayId === todayId;
+        const dotColor = ds.pct === 100
+          ? "bg-[var(--success)]"
+          : (ds.done > 0 ? "bg-[var(--primary)]" : "bg-[var(--border)]");
+        return `
+          <button type="button" data-day="${dayId}"
+            class="day-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium flex flex-col items-center gap-0.5 min-w-[48px] border transition tap-active
+            ${active
+              ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+              : isToday
+              ? 'bg-[var(--secondary)] text-[var(--primary)] border-[var(--primary)]'
+              : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]'}">
+            <span>${dp.short}${isToday && !active ? '•' : ''}</span>
+            <span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-[var(--primary-foreground)] opacity-85' : dotColor}"></span>
+          </button>`;
+      }).join("");
+
+      strip.querySelectorAll(".day-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          stopAllTimers();
+          stopRecordingStream();
+          state.selectedDay = btn.dataset.day;
+          activeWorkoutIdx = findFirstPendingExIdx(state.selectedDay);
+          activeCommStageIdx = 0;
+          saveState();
+          render();
+        });
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const isAct = btn.dataset.tab === state.activeTab;
+        btn.className = `nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-xs font-medium tap-active transition ${
+          isAct
+            ? "bg-[var(--secondary)] text-[var(--primary)]"
+            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+        }`;
+      });
+    }
+
+    // =========================================================
+    // TAB 1: TODAY (BLIND MODE)
+    // =========================================================
+    function renderToday() {
+      const plan = WEEK_PLAN[state.selectedDay];
+      const d = ensureDay(state.selectedDay);
+      const queue = buildDayQueue(state.selectedDay);
+      const nextItem = queue.find(i => i.status === "pending");
+
+      const pillarBadge = (p) => {
+        const map = {
+          diet: "Diet · Meal",
+          workout: "Exercise · Guided",
+          comm: "Communication",
+          routine: "Daily Habit"
+        };
+        return map[p] || p;
+      };
+
+      const nextCardHtml = nextItem ? `
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4 fade-in space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Up Next · Blind Mode</span>
+            <span class="text-xs font-mono tabular-nums px-2 py-0.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)]">${nextItem.time}</span>
+          </div>
+          <div>
+            <div class="text-xs text-[var(--muted-foreground)] mb-1">${pillarBadge(nextItem.pillar)}</div>
+            <h2 class="text-lg font-semibold leading-snug">${nextItem.label}</h2>
+            <p class="text-sm text-[var(--muted-foreground)] mt-1 leading-relaxed">${nextItem.text}</p>
+          </div>
+          <div class="flex gap-2 pt-1">
+            ${nextItem.pillar === "workout"
+              ? `<button id="startNextBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold tap-active">Start Guided Workout</button>`
+              : nextItem.pillar === "comm"
+              ? `<button id="startNextBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold tap-active">Start Speaking Session</button>`
+              : `<button id="doneNextBtn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold tap-active">Mark Done</button>`}
+            <button id="skipNextBtn" type="button" class="py-3 px-4 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm font-medium tap-active">Skip</button>
+          </div>
+        </section>
+      ` : `
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-5 text-center fade-in space-y-2">
+          <div class="w-11 h-11 mx-auto rounded-full bg-[var(--secondary)] flex items-center justify-center text-[var(--success)]">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>
+          </div>
+          <h2 class="text-base font-semibold">${plan.name} Complete</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Every scheduled task is logged. Check Analyze to review trends or jump ahead to tomorrow.</p>
+          <button id="goAnalyzeBtn" type="button" class="mt-1 px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold tap-active">View Daily Analysis</button>
+        </section>
+      `;
+
+      // Daily quick counters (steps + water)
+      const stepPct = Math.min(100, Math.round((d.steps / 10000) * 100));
+      const countersHtml = `
+        <section class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">Steps</span>
+              <span class="text-xs font-mono tabular-nums text-[var(--foreground)]">${d.steps.toLocaleString()}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+              <div class="h-full bg-[var(--success)] transition-all" style="width:${stepPct}%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <button data-step="-1000" class="step-btn flex-1 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium tap-active">-1k</button>
+              <button data-step="1000" class="step-btn flex-1 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold tap-active">+1k</button>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">Goal: 8k–10k</p>
+          </div>
+          <div class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">Water</span>
+              <span class="text-xs font-mono tabular-nums text-[var(--foreground)]">${d.water} glasses</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+              <div class="h-full bg-[var(--primary)] transition-all" style="width:${Math.min(100, d.water * 12.5)}%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <button data-water="-1" class="water-btn flex-1 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium tap-active">-1</button>
+              <button data-water="1" class="water-btn flex-1 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold tap-active">+1</button>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">Sip steadily all day</p>
+          </div>
+        </section>
+      `;
+
+      // Full Timeline
+      const timelineRows = queue.map(item => {
+        const isDone = item.status === "done";
+        const isSkip = item.status === "skipped";
+        const isNext = nextItem && nextItem.id === item.id;
+        return `
+          <div class="flex items-start gap-3 py-3 border-b border-[var(--card-border)] last:border-b-0">
+            <button type="button" data-qtoggle="${item.id}" data-qpillar="${item.pillar}"
+              class="mt-0.5 shrink-0 w-6 h-6 rounded-full flex items-center justify-center border transition tap-active
+              ${isDone
+                ? 'bg-[var(--success)] border-[var(--success)] text-white'
+                : isSkip
+                ? 'bg-[var(--warning)]/20 border-[var(--warning)] text-[var(--warning)]'
+                : isNext
+                ? 'border-[var(--primary)] bg-[var(--secondary)]'
+                : 'border-[var(--border)] bg-[var(--background)]'}">
+              ${isDone
+                ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>'
+                : isSkip
+                ? '<span class="text-xs font-bold leading-none">–</span>'
+                : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${item.time}</span>
+                ${isSkip && item.reason ? `<span class="text-xs text-[var(--warning)] truncate">Skipped: ${item.reason}</span>` : ''}
+                ${isNext ? `<span class="text-xs font-medium text-[var(--primary)]">Now</span>` : ''}
+              </div>
+              <div class="text-sm font-medium mt-0.5 ${isDone ? 'line-through text-[var(--muted-foreground)]' : ''}">${item.label}</div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-snug">${item.text}</p>
+            </div>
+            ${(item.pillar === "workout" || item.pillar === "comm")
+              ? `<button type="button" data-qopen="${item.pillar}" class="shrink-0 self-center px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium tap-active">Open</button>`
+              : `<button type="button" data-medit="${item.id}" class="shrink-0 self-center px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] text-xs font-medium tap-active">Edit</button>`}
+          </div>
+        `;
+      }).join("");
+
+      const checklistDone = DAILY_CHECKLIST.filter(c => d.checklist[c.id]).length;
+      const checklistHtml = `
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold">Daily Checklist</h3>
+            <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${checklistDone} / ${DAILY_CHECKLIST.length}</span>
+          </div>
+          <div class="space-y-1.5 pt-1">
+            ${DAILY_CHECKLIST.map(c => {
+              const checked = !!d.checklist[c.id];
+              return `
+                <button type="button" data-chk="${c.id}" class="chk-btn w-full flex items-start gap-2.5 text-left py-1.5 tap-active">
+                  <span class="mt-0.5 shrink-0 w-4 h-4 rounded flex items-center justify-center border ${checked ? 'bg-[var(--primary)] border-[var(--primary)] text-[var(--primary-foreground)]' : 'border-[var(--border)]'}">
+                    ${checked ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>' : ''}
+                  </span>
+                  <span class="text-xs leading-snug ${checked ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'}">${c.label}</span>
+                </button>`;
+            }).join("")}
+          </div>
+        </section>
+      `;
+
+      return `
+        ${nextCardHtml}
+        ${countersHtml}
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4">
+          <div class="flex items-center justify-between gap-2">
+            <button id="toggleTimelineBtn" type="button" class="flex-1 flex items-center justify-between text-left">
+              <h3 class="text-sm font-semibold">${plan.name} Timetable</h3>
+              <span class="text-xs text-[var(--muted-foreground)]">${timelineExpanded ? "Hide" : "Show"}</span>
+            </button>
+            <button id="addMealBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold tap-active">+ Add</button>
+          </div>
+          ${timelineExpanded ? `<div class="mt-2">${timelineRows}</div>` : ''}
+        </section>
+        ${checklistHtml}
+      `;
+    }
+
+    // =========================================================
+    // TAB 2: WORKOUT (REELS MODE + COMPLETE PLAN LIST)
+    // =========================================================
+    function renderWorkout() {
+      return workoutViewMode === "list" ? renderWorkoutList() : renderWorkoutReels();
+    }
+
+    function renderWorkoutList() {
+      const plan = WEEK_PLAN[state.selectedDay];
+      const d = ensureDay(state.selectedDay);
+      const doneCount = plan.exercises.filter(e => d.exercises[e.id]?.status === "done").length;
+      const skipCount = plan.exercises.filter(e => d.exercises[e.id]?.status === "skipped").length;
+
+      const makeRow = (ex, idx) => {
+        const st = d.exercises[ex.id]?.status || "pending";
+        const dur = getTimerSec(`ex_${state.selectedDay}_${ex.id}`, ex.durationSec || DEFAULT_SINGLE_SET_SEC);
+        const detail = (ex.kind === "sets_reps" || ex.kind === "sets_weighted")
+          ? `${ex.sets}×${ex.targetReps || ex.defaultReps}${ex.kind === "sets_weighted" ? ` @ ${ex.defaultKg || 0}kg` : ""} · ${dur}s timer`
+          : `${ex.sets}×${formatClock(dur)}`;
+        return `
+          <div class="flex items-center gap-3 py-2.5 border-b border-[var(--card-border)] last:border-b-0">
+            <button type="button" data-launchreel="${idx}" class="launch-reel-btn flex-1 min-w-0 flex items-center gap-3 text-left tap-active">
+              <span class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-mono font-semibold border
+                ${st === 'done'
+                  ? 'bg-[var(--success)] border-[var(--success)] text-white'
+                  : st === 'skipped'
+                  ? 'bg-[var(--warning)]/20 border-[var(--warning)] text-[var(--warning)]'
+                  : 'bg-[var(--background)] border-[var(--border)] text-[var(--foreground)]'}">
+                ${st === 'done' ? '✓' : st === 'skipped' ? '–' : idx + 1}
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-medium truncate ${st === 'done' ? 'line-through text-[var(--muted-foreground)]' : ''}">${ex.name}</span>
+                  ${ex.clipUrl ? `<span class="shrink-0 text-xs px-1.5 py-0.5 rounded bg-[var(--error)]/15 text-[var(--error)] font-semibold">▶ Clip</span>` : ''}
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)] tabular-nums">${detail} · ${ex.equipment}</div>
+              </div>
+            </button>
+            <button type="button" data-listedit="${idx}" class="shrink-0 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--muted-foreground)] tap-active">Edit</button>
+          </div>
+        `;
+      };
+
+      const morning = [], main = [];
+      plan.exercises.forEach((ex, idx) => {
+        if (ex.id.startsWith("ex_mr_")) morning.push(makeRow(ex, idx));
+        else main.push(makeRow(ex, idx));
+      });
+
+      return `
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-base font-semibold truncate">${plan.name} · ${plan.focus}</h2>
+              <p class="text-xs text-[var(--muted-foreground)] tabular-nums">${doneCount} done · ${skipCount} skipped · ${plan.exercises.length} exercises</p>
+            </div>
+            <button id="addExBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold tap-active">+ Add</button>
+          </div>
+          <button id="startReelsBtn" type="button" class="w-full py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold tap-active">
+            ▶ Start Reels Workout Mode
+          </button>
+        </section>
+
+        ${morning.length ? `
+          <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)] mb-1">Morning Routine · 3 sets each</div>
+            ${morning.join("")}
+          </section>` : ''}
+
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)] mb-1">Main Workout · ${plan.focus}</div>
+          ${main.join("")}
+        </section>
+
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-3">
+          <div class="text-xs font-semibold mb-1">Safety Reminder</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${PLAN_META.safety}</p>
+        </section>
+      `;
+    }
+
+    function renderWorkoutReels() {
+      const plan = WEEK_PLAN[state.selectedDay];
+      const d = ensureDay(state.selectedDay);
+      if (activeWorkoutIdx >= plan.exercises.length) activeWorkoutIdx = 0;
+      const activeEx = plan.exercises[activeWorkoutIdx];
+
+      const renderTopHalf = (ex, tKey, curExSec, rem) => {
+        const ytId = extractYouTubeId(ex.clipUrl);
+        const showClip = !!ex.clipUrl && reelTopMode === "clip";
+        if (showClip && ytId) {
+          return `
+            <div class="relative w-full h-full bg-black overflow-hidden">
+              <iframe src="https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&playsinline=1&rel=0&controls=1"
+                title="${escapeAttr(ex.clipTitle || ex.name)}"
+                class="w-full h-full border-0"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen></iframe>
+              <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 pointer-events-none">
+                <button id="flipReelTopBtn" type="button"
+                  class="pointer-events-auto px-2.5 py-1 rounded-lg bg-black/75 text-white text-xs font-semibold backdrop-blur tap-active">
+                  ⏱ Timer View
+                </button>
+                <a href="${escapeAttr(ex.clipUrl)}" target="_blank" rel="noopener noreferrer"
+                  class="pointer-events-auto px-2.5 py-1 rounded-lg bg-black/75 text-white text-xs font-semibold backdrop-blur tap-active">
+                  Watch ↗
+                </a>
+              </div>
+            </div>
+          `;
+        }
+        // Visual countdown ring stage (used when no clip OR user toggled Timer View)
+        const r = 46, circ = 2 * Math.PI * r;
+        const pct = curExSec > 0 ? Math.max(0, Math.min(1, rem / curExSec)) : 0;
+        const offset = circ * (1 - pct);
+        const isLong = curExSec >= 300;
+        const quickPresets = isLong
+          ? [{ l: "5m", s: 300 }, { l: "8m", s: 480 }, { l: "10m", s: 600 }, { l: "30m", s: 1800 }]
+          : [{ l: "15s", s: 15 }, { l: "30s", s: 30 }, { l: "45s", s: 45 }, { l: "60s", s: 60 }];
+        return `
+          <div class="relative w-full h-full bg-[var(--secondary)] flex flex-col items-center justify-center gap-2 px-4 py-2">
+            ${ex.clipUrl ? `
+              <button id="flipReelTopBtn" type="button"
+                class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold tap-active">
+                ▶ Clip
+              </button>
+              <a href="${escapeAttr(ex.clipUrl)}" target="_blank" rel="noopener noreferrer"
+                class="absolute top-2 left-2 px-2.5 py-1 rounded-lg bg-[var(--error)] text-white text-xs font-semibold tap-active">
+                YouTube ↗
+              </a>
+            ` : `<span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">${ex.equipment}</span>`}
+            <div class="relative w-28 h-28 flex items-center justify-center">
+              <svg width="112" height="112" viewBox="0 0 112 112" class="-rotate-90">
+                <circle cx="56" cy="56" r="${r}" fill="none" stroke-width="7" class="ring-track" />
+                <circle id="reelRingProgress" cx="56" cy="56" r="${r}" fill="none" stroke-width="7"
+                  stroke="var(--primary)" stroke-linecap="round"
+                  stroke-dasharray="${circ}" stroke-dashoffset="${offset}" class="ring-progress" />
+              </svg>
+              <div id="liveTimerDisplay" class="absolute inset-0 flex items-center justify-center text-2xl font-mono font-bold tabular-nums">${formatClock(rem)}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="toggleExTimerBtn" type="button" class="px-5 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold tap-active">
+                ${timerState.key === tKey && timerState.running ? "Pause" : "Start"}
+              </button>
+              <button id="resetExTimerBtn" type="button" class="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-medium tap-active">↺</button>
+            </div>
+            <div class="flex gap-1.5">
+              ${quickPresets.map(p => `
+                <button type="button" data-durpreset="${p.s}" data-durkey="${tKey}"
+                  class="dur-preset-btn px-2 py-0.5 rounded-lg text-xs font-mono border tap-active
+                  ${curExSec === p.s ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]'}">${p.l}</button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      };
+
+      const slidesHtml = plan.exercises.map((ex, idx) => {
+        const isActive = idx === activeWorkoutIdx;
+        const log = ensureExerciseLog(state.selectedDay, ex);
+        const tKey = `ex_${state.selectedDay}_${ex.id}`;
+        const curExSec = getTimerSec(tKey, ex.durationSec || DEFAULT_SINGLE_SET_SEC);
+
+        if (!isActive) {
+          // Lightweight non-iframe slide while off-screen (saves iPhone battery & heat)
+          return `
+            <div class="reel-slide flex flex-col bg-[var(--card)]">
+              <div class="h-[46%] min-h-[200px] bg-[var(--secondary)] flex flex-col items-center justify-center gap-2 px-6 text-center">
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">Step ${idx + 1} / ${plan.exercises.length}</span>
+                <div class="text-lg font-semibold leading-snug">${ex.name}</div>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)]">
+                  ${ex.clipUrl ? "▶ Has Video Clip · " : ""}${ex.sets} sets · ${formatClock(curExSec)}
+                </span>
+              </div>
+              <div class="flex-1 flex flex-col items-center justify-center text-xs text-[var(--muted-foreground)] gap-1">
+                <span>${log.status === "done" ? "✓ Completed" : log.status === "skipped" ? "– Skipped" : "Swipe to load"}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        const rem = timerState.key === tKey ? timerState.remaining : curExSec;
+        const showingClipOnTop = !!ex.clipUrl && reelTopMode === "clip";
+        const exMedia = recordedMedia[tKey];
+        const exErr = mediaErrors[tKey];
+
+        const compactSetsHtml = (ex.kind === "sets_weighted" || ex.kind === "sets_reps") ? `
+          <div class="space-y-1">
+            ${log.sets.map((s, si) => `
+              <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg border ${s.done ? 'bg-[var(--secondary)] border-[var(--success)]/50' : 'bg-[var(--background)] border-[var(--border)]'}">
+                <span class="text-xs font-semibold w-8 shrink-0">S${si + 1}</span>
+                ${ex.kind === "sets_weighted" ? `
+                  <input type="number" step="0.5" min="0" data-setkg="${si}" value="${s.kg}" aria-label="Weight kg"
+                    class="w-14 px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-mono tabular-nums" />
+                  <span class="text-xs text-[var(--muted-foreground)]">kg</span>
+                ` : ''}
+                <input type="number" step="1" min="0" data-setreps="${si}" value="${s.reps}" aria-label="Reps"
+                  class="w-12 px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-mono tabular-nums" />
+                <span class="text-xs text-[var(--muted-foreground)] flex-1">reps</span>
+                <button type="button" data-settoggle="${si}"
+                  class="w-7 h-7 rounded-lg flex items-center justify-center border text-xs font-bold tap-active
+                  ${s.done ? 'bg-[var(--success)] border-[var(--success)] text-white' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)]'}">✓</button>
+              </div>
+            `).join("")}
+          </div>
+        ` : `
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${log.sets.map((s, si) => `
+              <button type="button" data-settoggle="${si}"
+                class="flex-1 min-w-[68px] py-1.5 px-2 rounded-lg border text-xs font-semibold tap-active
+                ${s.done ? 'bg-[var(--success)] border-[var(--success)] text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--foreground)]'}">
+                S${si + 1} ${s.done ? '✓' : `· ${formatClock(curExSec)}`}
+              </button>
+            `).join("")}
+          </div>
+        `;
+
+        return `
+          <div class="reel-slide flex flex-col bg-[var(--card)]">
+            <!-- UPPER HALF: Auto-play clip OR big countdown ring -->
+            <div class="h-[46%] min-h-[200px] shrink-0 border-b border-[var(--card-border)]">
+              ${renderTopHalf(ex, tKey, curExSec, rem)}
+            </div>
+
+            <!-- BOTTOM HALF: Title, timer pill, sets, recorder, Done/Skip -->
+            <div class="flex-1 min-h-0 overflow-y-auto px-3.5 py-2.5 flex flex-col justify-between gap-2">
+              <div class="space-y-2">
+                <!-- Title & inline timer pill when clip is on top -->
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-medium text-[var(--primary)] truncate">${ex.id.startsWith("ex_mr_") ? "Morning Routine" : plan.focus} · ${ex.sets} sets</div>
+                    <h3 class="text-base font-semibold leading-tight truncate">${ex.name}</h3>
+                  </div>
+                  ${showingClipOnTop ? `
+                    <div class="shrink-0 flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--background)] px-2 py-1">
+                      <span id="liveTimerDisplay" class="text-sm font-mono font-bold tabular-nums">${formatClock(rem)}</span>
+                      <button id="toggleExTimerBtn" type="button" class="px-2 py-0.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold tap-active">
+                        ${timerState.key === tKey && timerState.running ? "⏸" : "▶"}
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+
+                ${restState.active ? `
+                  <div class="rounded-xl bg-[var(--secondary)] px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold text-[var(--primary)]">Rest: <span class="font-mono tabular-nums">${formatClock(restState.remaining)}</span></span>
+                    <div class="flex gap-1">
+                      <button id="restPlusBtn" type="button" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)]">+15s</button>
+                      <button id="restSkipBtn" type="button" class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Go</button>
+                    </div>
+                  </div>
+                ` : ''}
+
+                ${compactSetsHtml}
+
+                <!-- Inline Recording Controls -->
+                <div class="space-y-1.5">
+                  ${isRecording && activeRecordKey === tKey && recordingMode === "video"
+                    ? `<video id="videoPreview" playsinline muted class="w-full rounded-xl bg-black max-h-24 object-cover"></video>`
+                    : exMedia && exMedia.type === "video"
+                    ? `<video src="${exMedia.url}" playsinline controls class="w-full rounded-xl bg-black max-h-24 object-cover"></video>`
+                    : exMedia && exMedia.type === "audio"
+                    ? `<audio src="${exMedia.url}" controls class="w-full h-8"></audio>`
+                    : `<video id="videoPreview" playsinline muted class="hidden"></video>`}
+                  ${exErr ? `<div class="rounded-lg border border-[var(--warning)]/40 bg-[var(--warning)]/10 px-2.5 py-1 text-xs leading-snug">${exErr}</div>` : ''}
+                  <div class="grid grid-cols-4 gap-1 text-xs">
+                    <button id="recordVideoTimerBtn" type="button" class="py-2 rounded-lg font-semibold tap-active ${isRecording && activeRecordKey === tKey && recordingMode === 'video' ? 'bg-[var(--error)] text-white' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">
+                      ${isRecording && activeRecordKey === tKey && recordingMode === 'video' ? "Stop" : "Video"}
+                    </button>
+                    <button id="recordAudioTimerBtn" type="button" class="py-2 rounded-lg font-semibold tap-active ${isRecording && activeRecordKey === tKey && recordingMode === 'audio' ? 'bg-[var(--error)] text-white' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">
+                      ${isRecording && activeRecordKey === tKey && recordingMode === 'audio' ? "Stop" : "Voice"}
+                    </button>
+                    <label class="py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium text-center cursor-pointer tap-active">
+                      Cam
+                      <input type="file" accept="video/*" capture="user" data-mediaupload="${tKey}" data-mediatype="video" class="hidden" />
+                    </label>
+                    <label class="py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium text-center cursor-pointer tap-active">
+                      File
+                      <input type="file" accept="audio/*" data-mediaupload="${tKey}" data-mediatype="audio" class="hidden" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Action Bar -->
+              <div class="pt-1 space-y-1">
+                <div class="flex gap-2">
+                  <button id="completeExBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold tap-active">
+                    ${activeWorkoutIdx < plan.exercises.length - 1 ? "Done → Next ↑" : "Finish Workout ✓"}
+                  </button>
+                  <button id="skipExBtn" type="button" class="py-2.5 px-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold tap-active">Skip</button>
+                </div>
+                <div class="text-center text-xs text-[var(--muted-foreground)]">
+                  ${activeWorkoutIdx < plan.exercises.length - 1 ? "Swipe up for next exercise" : "Last step — tap Finish to return to Today"}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="h-full flex flex-col overflow-hidden">
+          <!-- Fixed Minimal Reels Top Bar -->
+          <div class="shrink-0 flex items-center justify-between gap-2 px-3 py-2 bg-[var(--card)] border-b border-[var(--card-border)]">
+            <button id="openPlanListBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold tap-active">
+              ← Plan List
+            </button>
+            <span class="text-xs font-mono font-semibold tabular-nums">${activeWorkoutIdx + 1} / ${plan.exercises.length}</span>
+            <div class="flex items-center gap-1.5">
+              <button id="addExBtn" type="button" class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium tap-active">+</button>
+              <button id="editExBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium tap-active">Edit</button>
+            </div>
+          </div>
+
+          <!-- Vertical Snap-Scrolling Track -->
+          <div id="reelsTrack" class="reels-track flex-1 min-h-0 overflow-y-auto flex flex-col">
+            ${slidesHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // TAB 3: COMMUNICATION 20-MIN STUDIO (9:00 PM)
+    // =========================================================
+    function renderSpeak() {
+      const plan = WEEK_PLAN[state.selectedDay];
+      const comm = ensureDay(state.selectedDay).comm;
+      const stage = COMM_STAGES[activeCommStageIdx];
+      const tKey = `comm_${state.selectedDay}_${stage.id}`;
+      const curCommSec = getTimerSec(tKey, stage.durationSec);
+      const rem = timerState.key === tKey ? timerState.remaining : curCommSec;
+      const isRecordStage = stage.id === "record" || stage.id === "rerecord";
+      const curMedia = recordedMedia[tKey];
+      const take1Media = recordedMedia[`comm_${state.selectedDay}_record`];
+      const commErr = mediaErrors[tKey];
+      const commPresets = [
+        { label: "30s", sec: 30 },
+        { label: "1m", sec: 60 },
+        { label: "2m", sec: 120 },
+        { label: "3m", sec: 180 },
+        { label: "5m", sec: 300 }
+      ];
+
+      const stageTabs = COMM_STAGES.map((st, idx) => {
+        const done = !!comm.stageDone[st.id];
+        const act = idx === activeCommStageIdx;
+        return `
+          <button type="button" data-cstage="${idx}"
+            class="cstage-pill shrink-0 px-2.5 py-2 rounded-xl text-xs font-medium border tap-active flex items-center gap-1
+            ${act ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]'}">
+            <span>${idx + 1}. ${st.id === "warmup" ? "Warm" : st.id === "record" ? "Rec 1" : st.id === "playback" ? "Review" : "Rec 2"}</span>
+            ${done ? '<span>✓</span>' : ''}
+          </button>`;
+      }).join("");
+
+      const checks = [
+        { k: "eye", label: "Good eye contact" },
+        { k: "clarity", label: "Clear voice & pacing" },
+        { k: "fillers", label: "Minimal filler words (um/uh)" },
+        { k: "structure", label: "Clear structure / story" }
+      ];
+
+      const renderSavedMedia = (m, label) => {
+        if (!m) return "";
+        if (m.type === "video") {
+          return `<div class="space-y-1 text-left"><div class="text-xs font-medium text-[var(--muted-foreground)]">${label}</div><video src="${m.url}" playsinline controls class="w-full rounded-xl bg-black max-h-48 object-cover mx-auto"></video></div>`;
+        }
+        return `<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1 text-left"><div class="text-xs font-medium text-[var(--muted-foreground)]">${label}${m.name ? `: ${m.name}` : ""}</div><audio src="${m.url}" controls class="w-full"></audio></div>`;
+      };
+
+      return `
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">9:00 PM · Speaking Practice</span>
+            <div class="flex items-center gap-1.5">
+              <button id="editCommBtn" type="button" class="text-xs font-medium px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] tap-active">Edit</button>
+              <span class="text-xs px-2 py-0.5 rounded-full ${comm.status === 'done' ? 'bg-[var(--success)]/15 text-[var(--success)]' : comm.status === 'skipped' ? 'bg-[var(--warning)]/15 text-[var(--warning)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'} font-medium">
+                ${comm.status === 'done' ? 'Completed' : comm.status === 'skipped' ? 'Skipped' : plan.short}
+              </span>
+            </div>
+          </div>
+          <h2 class="text-lg font-semibold leading-snug">${plan.comm.topic}</h2>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">${plan.comm.task}</p>
+        </section>
+
+        <div class="grid grid-cols-4 gap-1.5">${stageTabs}</div>
+
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4 space-y-3 fade-in">
+          <div>
+            <h3 class="text-sm font-semibold">${stage.title}</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${stage.hint}</p>
+          </div>
+
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-4 text-center space-y-2.5">
+            <div id="liveTimerDisplay" class="text-4xl font-mono font-bold tabular-nums">${formatClock(rem)}</div>
+            ${isRecordStage
+              ? `${isRecording && activeRecordKey === tKey && recordingMode === "video"
+                    ? `<video id="videoPreview" playsinline muted class="w-full rounded-xl bg-black max-h-48 object-cover mx-auto"></video>`
+                    : curMedia
+                    ? renderSavedMedia(curMedia, stage.id === "record" ? "Take 1 preview" : "Take 2 preview")
+                    : `<video id="videoPreview" playsinline muted class="hidden"></video>`}
+                 ${commErr ? `
+                   <div class="rounded-xl border border-[var(--warning)]/40 bg-[var(--warning)]/10 px-3 py-2 text-xs text-left leading-snug">
+                     ${commErr}
+                   </div>` : ''}
+                 <div class="grid grid-cols-2 gap-1.5">
+                   <button id="commRecordBtn" type="button" class="px-3 py-2.5 rounded-xl ${isRecording && activeRecordKey === tKey && recordingMode === 'video' ? 'bg-[var(--error)] text-white' : 'bg-[var(--primary)] text-[var(--primary-foreground)]'} text-xs font-semibold tap-active">
+                     ${isRecording && activeRecordKey === tKey && recordingMode === 'video' ? "Stop Video" : `Live Video (${formatClock(curCommSec)})`}
+                   </button>
+                   <button id="commAudioBtn" type="button" class="px-3 py-2.5 rounded-xl ${isRecording && activeRecordKey === tKey && recordingMode === 'audio' ? 'bg-[var(--error)] text-white' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'} text-xs font-semibold tap-active">
+                     ${isRecording && activeRecordKey === tKey && recordingMode === 'audio' ? "Stop Voice" : `Live Voice (${formatClock(curCommSec)})`}
+                   </button>
+                 </div>
+                 <div class="grid grid-cols-2 gap-1.5">
+                   <label class="px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-center cursor-pointer tap-active">
+                     Open Camera / Pick Video
+                     <input type="file" accept="video/*" capture="user" data-mediaupload="${tKey}" data-mediatype="video" class="hidden" />
+                   </label>
+                   <label class="px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-center cursor-pointer tap-active">
+                     Voice / Audio File
+                     <input type="file" accept="audio/*" data-mediaupload="${tKey}" data-mediatype="audio" class="hidden" />
+                   </label>
+                 </div>`
+              : ''}
+            ${stage.id === "playback" && take1Media ? renderSavedMedia(take1Media, "Playback: Take 1") : ''}
+            <div class="flex flex-wrap gap-2 justify-center">
+              <button id="commTimerBtn" type="button" class="px-4 py-2 rounded-xl ${isRecordStage ? 'border border-[var(--border)] bg-[var(--card)]' : 'bg-[var(--primary)] text-[var(--primary-foreground)]'} text-xs font-semibold tap-active">
+                ${timerState.key === tKey && timerState.running ? "Pause Timer" : `Start ${formatClock(curCommSec)} Timer`}
+              </button>
+              <button id="commResetBtn" type="button" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-medium tap-active">Reset</button>
+            </div>
+            ${renderDurationPicker(tKey, curCommSec, commPresets, 30)}
+          </div>
+
+          ${stage.id === "playback" ? `
+            <div class="space-y-2.5 pt-1">
+              <div class="text-xs font-semibold">Self-Analysis Checklist</div>
+              <div class="grid grid-cols-1 gap-1.5">
+                ${checks.map(c => {
+                  const on = !!comm.checks[c.k];
+                  return `
+                    <button type="button" data-ccheck="${c.k}" class="ccheck-btn flex items-center gap-2.5 px-3 py-2 rounded-xl border text-xs font-medium text-left tap-active
+                      ${on ? 'bg-[var(--secondary)] border-[var(--success)]/50 text-[var(--foreground)]' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}">
+                      <span class="w-4 h-4 rounded flex items-center justify-center border ${on ? 'bg-[var(--success)] border-[var(--success)] text-white' : 'border-[var(--border)]'}">${on ? '✓' : ''}</span>
+                      <span>${c.label}</span>
+                    </button>`;
+                }).join("")}
+              </div>
+              <div class="pt-1">
+                <div class="text-xs font-medium text-[var(--muted-foreground)] mb-1.5">Confidence / Clarity Rating</div>
+                <div class="flex gap-1.5">
+                  ${[1,2,3,4,5].map(n => `
+                    <button type="button" data-crating="${n}" class="crating-btn flex-1 py-2 rounded-lg border text-xs font-semibold tap-active
+                      ${comm.rating === n ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--border)]'}">${n}</button>
+                  `).join("")}
+                </div>
+              </div>
+              <label class="block">
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">One thing to improve in Take 2</span>
+                <textarea id="commNoteInput" rows="2" placeholder="e.g. Slow down opening sentence, cut 'actually'..."
+                  class="w-full mt-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs">${comm.note || ""}</textarea>
+              </label>
+            </div>
+          ` : ''}
+
+          <div class="flex gap-2 pt-1">
+            <button id="commNextStageBtn" type="button" class="flex-1 py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold tap-active">
+              ${activeCommStageIdx < COMM_STAGES.length - 1 ? "Done → Next Stage" : "Complete Speaking Session"}
+            </button>
+            <button id="commSkipBtn" type="button" class="py-3 px-4 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-medium tap-active">Skip</button>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================
+    // TAB 4: ANALYZE & WEEKLY REVIEW
+    // =========================================================
+    function renderAnalyze() {
+      // Aggregate week stats
+      let totalTasks = 0, doneTasks = 0, skippedTasks = 0;
+      let workoutsDone = 0, speakDone = 0;
+      const skipReasonCounts = {};
+      const dayBars = [];
+      const recentComm = [];
+      const weightedLogs = [];
+
+      DAY_ORDER.forEach(dayId => {
+        const dp = WEEK_PLAN[dayId];
+        const ds = getDayStats(dayId);
+        const d = ensureDay(dayId);
+        totalTasks += ds.total;
+        doneTasks += ds.done;
+        skippedTasks += ds.skipped;
+        dayBars.push({ short: dp.short, pct: ds.pct, active: dayId === state.selectedDay });
+
+        if (dp.type === "workout") {
+          const exDone = dp.exercises.filter(e => d.exercises[e.id]?.status === "done").length;
+          if (exDone >= Math.ceil(dp.exercises.length * 0.5)) workoutsDone++;
+        }
+        if (d.comm.status === "done") {
+          speakDone++;
+          recentComm.push({ day: dp.short, topic: dp.comm.topic, rating: d.comm.rating, note: d.comm.note });
+        }
+
+        // Skip reasons
+        Object.values(d.meals).forEach(m => { if (m.status === "skipped" && m.reason) skipReasonCounts[m.reason] = (skipReasonCounts[m.reason] || 0) + 1; });
+        Object.values(d.exercises).forEach(e => { if (e.status === "skipped" && e.reason) skipReasonCounts[e.reason] = (skipReasonCounts[e.reason] || 0) + 1; });
+        if (d.comm.status === "skipped" && d.comm.reason) skipReasonCounts[d.comm.reason] = (skipReasonCounts[d.comm.reason] || 0) + 1;
+
+        // Weighted exercise logs
+        dp.exercises.forEach(ex => {
+          if (ex.kind === "sets_weighted") {
+            const log = d.exercises[ex.id];
+            if (log && log.sets.some(s => s.done)) {
+              const best = log.sets.filter(s => s.done).map(s => `${s.reps}×${s.kg}kg`).join(", ");
+              weightedLogs.push({ day: dp.short, name: ex.name, best });
+            }
+          }
+        });
+      });
+
+      const weekPct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+      const r = 34, c = 2 * Math.PI * r;
+      const offset = c - (weekPct / 100) * c;
+
+      const topSkips = Object.entries(skipReasonCounts).sort((a, b) => b[1] - a[1]);
+
+      return `
+        <!-- Weekly Summary Card -->
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4 flex items-center gap-4">
+          <div class="relative w-20 h-20 shrink-0">
+            <svg width="80" height="80" viewBox="0 0 80 80" class="-rotate-90">
+              <circle cx="40" cy="40" r="${r}" fill="none" stroke-width="7" class="ring-track" />
+              <circle cx="40" cy="40" r="${r}" fill="none" stroke-width="7" stroke="var(--primary)" stroke-linecap="round"
+                stroke-dasharray="${c}" stroke-dashoffset="${offset}" class="ring-progress" />
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center text-base font-bold font-mono tabular-nums">${weekPct}%</div>
+          </div>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <h2 class="text-sm font-semibold">Weekly Adherence</h2>
+            <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)]">Workouts</span>
+              <span class="font-mono font-semibold text-right tabular-nums">${workoutsDone} / 5</span>
+              <span class="text-[var(--muted-foreground)]">Speaking</span>
+              <span class="font-mono font-semibold text-right tabular-nums">${speakDone} / 7</span>
+              <span class="text-[var(--muted-foreground)]">Done / Skip</span>
+              <span class="font-mono font-semibold text-right tabular-nums">${doneTasks} / ${skippedTasks}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7-Day Consistency Bar Chart -->
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4 space-y-3">
+          <h3 class="text-sm font-semibold">Done vs. Remaining (Mon–Sun)</h3>
+          <div class="grid grid-cols-7 gap-2 items-end h-24 pt-2">
+            ${dayBars.map(b => `
+              <div class="flex flex-col items-center gap-1 h-full justify-end">
+                <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${b.pct > 0 ? b.pct : ''}</span>
+                <div class="w-full rounded-t-md bg-[var(--secondary)] overflow-hidden flex items-end" style="height: 60px;">
+                  <div class="w-full rounded-t-md ${b.active ? 'bg-[var(--primary)]' : 'bg-[var(--chart-1)]'} transition-all" style="height: ${Math.max(b.pct, b.pct > 0 ? 8 : 0)}%"></div>
+                </div>
+                <span class="text-xs font-medium ${b.active ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">${b.short}</span>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+
+        <!-- Skip Reason Analysis -->
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4 space-y-2">
+          <h3 class="text-sm font-semibold">Top Skip Reasons</h3>
+          ${topSkips.length
+            ? topSkips.map(([reason, count]) => `
+                <div class="flex items-center justify-between text-xs py-1 border-b border-[var(--card-border)] last:border-b-0">
+                  <span>${reason}</span>
+                  <span class="font-mono font-semibold text-[var(--warning)] tabular-nums">${count}×</span>
+                </div>`).join("")
+            : `<p class="text-xs text-[var(--muted-foreground)]">No skipped tasks logged yet. When you skip a step, the reason shows up here so you can fix friction.</p>`}
+        </section>
+
+        <!-- Weekly Body Metrics (PDF Page 6) -->
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold">Weekly Review Metrics</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">Log once a week</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="block">
+              <span class="text-xs text-[var(--muted-foreground)]">Avg body weight (kg)</span>
+              <input id="metricWeight" type="number" step="0.1" value="${state.weeklyMetrics.avgWeight || ""}" placeholder="80.0"
+                class="w-full mt-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-mono tabular-nums" />
+            </label>
+            <label class="block">
+              <span class="text-xs text-[var(--muted-foreground)]">Waist at navel (cm)</span>
+              <input id="metricWaist" type="number" step="0.5" value="${state.weeklyMetrics.waistCm || ""}" placeholder="cm"
+                class="w-full mt-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-mono tabular-nums" />
+            </label>
+          </div>
+          <label class="block">
+            <span class="text-xs text-[var(--muted-foreground)]">Energy / recovery notes</span>
+            <textarea id="metricNotes" rows="2" placeholder="Sleep quality, soreness, hunger, strength trend..."
+              class="w-full mt-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs">${state.weeklyMetrics.energyNotes || ""}</textarea>
+          </label>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${PLAN_META.progressRule}</p>
+        </section>
+
+        <!-- Strength Logs -->
+        ${weightedLogs.length ? `
+          <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4 space-y-2">
+            <h3 class="text-sm font-semibold">Logged Strength Sets</h3>
+            ${weightedLogs.slice(-6).map(l => `
+              <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-[var(--card-border)] last:border-b-0">
+                <div class="min-w-0 truncate"><span class="text-[var(--muted-foreground)]">${l.day}</span> · <span class="font-medium">${l.name}</span></div>
+                <span class="shrink-0 font-mono tabular-nums text-[var(--primary)]">${l.best}</span>
+              </div>`).join("")}
+          </section>` : ''}
+
+        <!-- Speaking Reflections -->
+        ${recentComm.length ? `
+          <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4 space-y-2">
+            <h3 class="text-sm font-semibold">Speaking Session Log</h3>
+            ${recentComm.map(rc => `
+              <div class="py-1.5 border-b border-[var(--card-border)] last:border-b-0 space-y-0.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium">${rc.day} · ${rc.topic}</span>
+                  <span class="font-mono text-[var(--primary)]">${rc.rating ? `${rc.rating}/5` : 'Done'}</span>
+                </div>
+                ${rc.note ? `<p class="text-xs text-[var(--muted-foreground)]">${rc.note}</p>` : ''}
+              </div>`).join("")}
+          </section>` : ''}
+
+        <!-- Data Controls / JSON Backup -->
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--card-border)] p-4 space-y-2.5">
+          <h3 class="text-sm font-semibold">Local Data & Backup</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Stored strictly on your device. Export JSON anytime to back up to iPhone Files / iCloud Drive.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="exportJsonBtn" type="button" class="py-2.5 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold tap-active">Export JSON</button>
+            <label class="py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium text-center cursor-pointer tap-active">
+              Import JSON
+              <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="loadDemoBtn" type="button" class="py-2 rounded-xl border border-[var(--border)] text-xs font-medium tap-active">
+              ${state.demoLoaded ? "Refresh Demo Week" : "Preview Demo Week"}
+            </button>
+            <button id="resetAllBtn" type="button" class="py-2 rounded-xl border border-[var(--border)] text-[var(--error)] text-xs font-medium tap-active">Clear All Data</button>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================
+    // MODALS (SKIP REASON & PLAN PROFILE)
+    // =========================================================
+    function openModal(html) {
+      const bd = document.getElementById("modalBackdrop");
+      document.getElementById("modalSheet").innerHTML = html;
+      bd.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.add("hidden");
+    }
+
+    function openSkipModal(title, onPickReason) {
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold">Skip: ${title}</h3>
+            <button id="closeModalBtn" type="button" class="text-xs text-[var(--muted-foreground)] px-2 py-1">Cancel</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">Quick reason (helps Analyze show what's blocking you):</p>
+          <div class="grid grid-cols-2 gap-2">
+            ${SKIP_REASONS.map(r => `
+              <button type="button" data-reason="${r}" class="reason-btn py-2.5 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium text-left tap-active hover:bg-[var(--secondary)]">${r}</button>
+            `).join("")}
+          </div>
+        </div>
+      `);
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      document.querySelectorAll(".reason-btn").forEach(btn => {
+        btn.onclick = () => {
+          onPickReason(btn.dataset.reason);
+          closeModal();
+          saveState();
+          render();
+          showToast(`Skipped (${btn.dataset.reason})`);
+        };
+      });
+    }
+
+    function openProfileModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold">Your 7-Day Plan Summary</h3>
+            <button id="closeModalBtn" type="button" class="text-xs text-[var(--muted-foreground)] px-2 py-1">Close</button>
+          </div>
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 text-xs space-y-1">
+            <div class="font-semibold">Profile</div>
+            <p class="text-[var(--muted-foreground)]">${PLAN_META.profile}</p>
+            <p class="text-[var(--muted-foreground)]">${PLAN_META.goal}</p>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold">Daily Targets</div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-[var(--secondary)]">${PLAN_META.targets.kcal}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[var(--secondary)]">${PLAN_META.targets.protein}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[var(--secondary)]">8k–10k steps</span>
+              <span class="px-2.5 py-1 rounded-lg bg-[var(--secondary)]">${PLAN_META.targets.sleep}</span>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="text-xs font-semibold">Equipment</div>
+            <p class="text-xs text-[var(--muted-foreground)]">${PLAN_META.equipment.join(" · ")}</p>
+          </div>
+          <div class="space-y-1">
+            <div class="text-xs font-semibold">Simple Food Rules</div>
+            <ul class="text-xs text-[var(--muted-foreground)] list-disc pl-4 space-y-1">
+              ${PLAN_META.foodRules.map(r => `<li>${r}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="rounded-xl bg-[var(--secondary)] p-3 text-xs text-[var(--muted-foreground)] leading-relaxed">
+            <strong class="text-[var(--foreground)]">Important:</strong> ${PLAN_META.safety}
+          </div>
+        </div>
+      `);
+      document.getElementById("closeModalBtn").onclick = closeModal;
+    }
+
+    function openExerciseEditor(existingIdx) {
+      const plan = WEEK_PLAN[state.selectedDay];
+      const isEdit = existingIdx !== null && existingIdx !== undefined;
+      const ex = isEdit ? plan.exercises[existingIdx] : {
+        id: `ex_${Date.now()}`,
+        name: "",
+        kind: "sets_timer",
+        sets: 3,
+        durationSec: DEFAULT_SINGLE_SET_SEC,
+        targetReps: "",
+        defaultReps: 12,
+        defaultKg: 7.5,
+        restSec: 45,
+        equipment: "Yoga mat",
+        note: "",
+        clipUrl: ""
+      };
+      const curDur = isEdit ? getTimerSec(`ex_${state.selectedDay}_${ex.id}`, ex.durationSec || DEFAULT_SINGLE_SET_SEC) : (ex.durationSec || DEFAULT_SINGLE_SET_SEC);
+
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold">${isEdit ? "Edit Exercise" : "Add Exercise"} (${plan.short})</h3>
+            <button id="closeModalBtn" type="button" class="text-xs text-[var(--muted-foreground)] px-2 py-1">Cancel</button>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <label class="block">
+              <span class="text-[var(--muted-foreground)]">Name</span>
+              <input id="edExName" type="text" value="${escapeAttr(ex.name)}" placeholder="e.g. Belly Fat Core Burner"
+                class="w-full mt-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm" />
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block">
+                <span class="text-[var(--muted-foreground)]">Type</span>
+                <select id="edExKind" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs">
+                  <option value="sets_timer" ${ex.kind === "sets_timer" ? "selected" : ""}>Timed Sets</option>
+                  <option value="video_timer" ${ex.kind === "video_timer" ? "selected" : ""}>Video Form Check</option>
+                  <option value="sets_reps" ${ex.kind === "sets_reps" ? "selected" : ""}>Sets + Reps</option>
+                  <option value="sets_weighted" ${ex.kind === "sets_weighted" ? "selected" : ""}>Weighted Sets (kg)</option>
+                </select>
+              </label>
+              <label class="block">
+                <span class="text-[var(--muted-foreground)]">Sets</span>
+                <input id="edExSets" type="number" min="1" max="15" value="${ex.sets}"
+                  class="w-full mt-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-mono" />
+              </label>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="block">
+                <span class="text-[var(--muted-foreground)]">Timer (sec)</span>
+                <input id="edExDur" type="number" min="5" max="7200" step="5" value="${curDur}"
+                  class="w-full mt-1 px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-mono" />
+              </label>
+              <label class="block">
+                <span class="text-[var(--muted-foreground)]">Reps</span>
+                <input id="edExReps" type="number" min="1" value="${ex.defaultReps || 12}"
+                  class="w-full mt-1 px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-mono" />
+              </label>
+              <label class="block">
+                <span class="text-[var(--muted-foreground)]">Weight (kg)</span>
+                <input id="edExKg" type="number" min="0" step="0.5" value="${ex.defaultKg || 0}"
+                  class="w-full mt-1 px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-mono" />
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block">
+                <span class="text-[var(--muted-foreground)]">Rest (sec)</span>
+                <input id="edExRest" type="number" min="0" step="5" value="${ex.restSec !== undefined ? ex.restSec : 45}"
+                  class="w-full mt-1 px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-mono" />
+              </label>
+              <label class="block">
+                <span class="text-[var(--muted-foreground)]">Equipment</span>
+                <input id="edExEquip" type="text" value="${escapeAttr(ex.equipment)}" placeholder="Yoga mat"
+                  class="w-full mt-1 px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs" />
+              </label>
+            </div>
+            <label class="block">
+              <span class="text-[var(--muted-foreground)]">Reference Clip URL (YouTube / Shorts / link)</span>
+              <input id="edExClip" type="url" value="${escapeAttr(ex.clipUrl || "")}" placeholder="https://youtube.com/shorts/..."
+                class="w-full mt-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs" />
+            </label>
+            <label class="block">
+              <span class="text-[var(--muted-foreground)]">Instructions / Notes</span>
+              <textarea id="edExNote" rows="2" placeholder="Form cues or target focus..."
+                class="w-full mt-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs">${escapeAttr(ex.note || "")}</textarea>
+            </label>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button id="saveExBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold tap-active">Save Exercise</button>
+            ${isEdit && plan.exercises.length > 1
+              ? `<button id="delExBtn" type="button" class="py-2.5 px-3 rounded-xl border border-[var(--border)] text-[var(--error)] text-xs font-semibold tap-active">Delete</button>`
+              : ''}
+          </div>
+        </div>
+      `);
+
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      document.getElementById("saveExBtn").onclick = () => {
+        const name = document.getElementById("edExName").value.trim();
+        if (!name) { showToast("Enter an exercise name"); return; }
+        const kind = document.getElementById("edExKind").value;
+        const sets = Math.max(1, Math.min(15, Number(document.getElementById("edExSets").value) || 1));
+        const dur = Math.max(5, Number(document.getElementById("edExDur").value) || DEFAULT_SINGLE_SET_SEC);
+        const reps = Math.max(1, Number(document.getElementById("edExReps").value) || 12);
+        const kg = Math.max(0, Number(document.getElementById("edExKg").value) || 0);
+        const rest = Math.max(0, Number(document.getElementById("edExRest").value) || 0);
+        const equip = document.getElementById("edExEquip").value.trim() || "Bodyweight";
+        const clipUrl = document.getElementById("edExClip").value.trim();
+        const note = document.getElementById("edExNote").value.trim();
+
+        const updated = {
+          id: ex.id,
+          name,
+          kind,
+          sets,
+          durationSec: dur,
+          targetLabel: `${dur} sec`,
+          targetReps: (kind === "sets_reps" || kind === "sets_weighted") ? String(reps) : undefined,
+          defaultReps: reps,
+          defaultKg: kg,
+          restSec: rest,
+          equipment: equip,
+          note: note || "Controlled form.",
+          clipUrl: clipUrl || undefined,
+          clipTitle: clipUrl && clipUrl === ex.clipUrl ? ex.clipTitle : undefined
+        };
+
+        const d = ensureDay(state.selectedDay);
+        if (isEdit) {
+          plan.exercises[existingIdx] = updated;
+          // Refresh sets array length if user changed set count
+          if (d.exercises[ex.id]) {
+            const oldSets = d.exercises[ex.id].sets || [];
+            d.exercises[ex.id].sets = Array.from({ length: sets }, (_, i) => oldSets[i] || { done: false, reps, kg });
+          }
+        } else {
+          plan.exercises.push(updated);
+          activeWorkoutIdx = plan.exercises.length - 1;
+        }
+        setTimerSec(`ex_${state.selectedDay}_${updated.id}`, dur);
+        saveState();
+        closeModal();
+        render();
+        showToast(isEdit ? "Exercise updated" : "Exercise added");
+      };
+
+      const delBtn = document.getElementById("delExBtn");
+      if (delBtn) delBtn.onclick = () => {
+        const d = ensureDay(state.selectedDay);
+        delete d.exercises[ex.id];
+        plan.exercises.splice(existingIdx, 1);
+        activeWorkoutIdx = Math.max(0, Math.min(activeWorkoutIdx, plan.exercises.length - 1));
+        saveState();
+        closeModal();
+        render();
+        showToast("Exercise removed");
+      };
+    }
+
+    function openMealEditor(mealId) {
+      const plan = WEEK_PLAN[state.selectedDay];
+      const idx = mealId ? plan.meals.findIndex(m => m.id === mealId) : -1;
+      const isEdit = idx >= 0;
+      const m = isEdit ? plan.meals[idx] : { id: `m_${Date.now()}`, time: "5:30 PM", label: "", text: "", pillar: "diet" };
+
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold">${isEdit ? "Edit Meal / Task" : "Add Meal / Task"}</h3>
+            <button id="closeModalBtn" type="button" class="text-xs text-[var(--muted-foreground)] px-2 py-1">Cancel</button>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block">
+                <span class="text-[var(--muted-foreground)]">Time</span>
+                <input id="edMealTime" type="text" value="${escapeAttr(m.time)}" placeholder="e.g. 5:30 PM"
+                  class="w-full mt-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm" />
+              </label>
+              <label class="block">
+                <span class="text-[var(--muted-foreground)]">Type</span>
+                <select id="edMealPillar" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs">
+                  <option value="diet" ${m.pillar === "diet" ? "selected" : ""}>Diet / Meal</option>
+                  <option value="routine" ${m.pillar === "routine" ? "selected" : ""}>Daily Habit</option>
+                </select>
+              </label>
+            </div>
+            <label class="block">
+              <span class="text-[var(--muted-foreground)]">Title</span>
+              <input id="edMealLabel" type="text" value="${escapeAttr(m.label)}" placeholder="e.g. Evening Snack"
+                class="w-full mt-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm" />
+            </label>
+            <label class="block">
+              <span class="text-[var(--muted-foreground)]">Details / Portion</span>
+              <textarea id="edMealText" rows="2" placeholder="e.g. 1 bowl fruits + roasted chana"
+                class="w-full mt-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs">${escapeAttr(m.text)}</textarea>
+            </label>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button id="saveMealBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold tap-active">Save</button>
+            ${isEdit && plan.meals.length > 1
+              ? `<button id="delMealBtn" type="button" class="py-2.5 px-3 rounded-xl border border-[var(--border)] text-[var(--error)] text-xs font-semibold tap-active">Delete</button>`
+              : ''}
+          </div>
+        </div>
+      `);
+
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      document.getElementById("saveMealBtn").onclick = () => {
+        const label = document.getElementById("edMealLabel").value.trim();
+        if (!label) { showToast("Enter a title"); return; }
+        const updated = {
+          id: m.id,
+          time: document.getElementById("edMealTime").value.trim() || "Anytime",
+          label,
+          text: document.getElementById("edMealText").value.trim(),
+          pillar: document.getElementById("edMealPillar").value
+        };
+        if (isEdit) plan.meals[idx] = updated;
+        else plan.meals.push(updated);
+        saveState();
+        closeModal();
+        render();
+        showToast(isEdit ? "Meal updated" : "Meal added");
+      };
+
+      const delBtn = document.getElementById("delMealBtn");
+      if (delBtn) delBtn.onclick = () => {
+        const d = ensureDay(state.selectedDay);
+        delete d.meals[m.id];
+        plan.meals.splice(idx, 1);
+        saveState();
+        closeModal();
+        render();
+        showToast("Item removed");
+      };
+    }
+
+    function openCommEditor() {
+      const plan = WEEK_PLAN[state.selectedDay];
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold">Edit Speaking Topic (${plan.short})</h3>
+            <button id="closeModalBtn" type="button" class="text-xs text-[var(--muted-foreground)] px-2 py-1">Cancel</button>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <label class="block">
+              <span class="text-[var(--muted-foreground)]">Topic</span>
+              <input id="edCommTopic" type="text" value="${escapeAttr(plan.comm.topic)}"
+                class="w-full mt-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm" />
+            </label>
+            <label class="block">
+              <span class="text-[var(--muted-foreground)]">Script / Task Prompt</span>
+              <textarea id="edCommTask" rows="3"
+                class="w-full mt-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs">${escapeAttr(plan.comm.task)}</textarea>
+            </label>
+          </div>
+          <button id="saveCommBtn" type="button" class="w-full py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold tap-active">Save Topic</button>
+        </div>
+      `);
+      document.getElementById("closeModalBtn").onclick = closeModal;
+      document.getElementById("saveCommBtn").onclick = () => {
+        const topic = document.getElementById("edCommTopic").value.trim();
+        if (!topic) { showToast("Enter a topic"); return; }
+        plan.comm.topic = topic;
+        plan.comm.task = document.getElementById("edCommTask").value.trim();
+        saveState();
+        closeModal();
+        render();
+        showToast("Speaking topic updated");
+      };
+    }
+
+    // =========================================================
+    // TIMER & OPTIONAL CAMERA RECORDING HELPERS
+    // =========================================================
+    function startCountdown(key, durationSec, onFinish) {
+      if (timerState.key === key && timerState.running) {
+        clearInterval(timerInterval);
+        timerState.running = false;
+        render();
+        return;
+      }
+      if (timerState.key !== key || timerState.remaining <= 0) {
+        timerState = { key, remaining: durationSec, total: durationSec, running: true };
+      } else {
+        timerState.running = true;
+      }
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timerState.remaining -= 1;
+        const disp = document.getElementById("liveTimerDisplay");
+        if (disp) disp.textContent = formatClock(timerState.remaining);
+        const ring = document.getElementById("reelRingProgress");
+        if (ring && timerState.total > 0) {
+          const circ = 2 * Math.PI * 46;
+          const pct = Math.max(0, Math.min(1, timerState.remaining / timerState.total));
+          ring.setAttribute("stroke-dashoffset", String(circ * (1 - pct)));
+        }
+        if (timerState.remaining <= 0) {
+          clearInterval(timerInterval);
+          timerState.running = false;
+          playChime();
+          if (isRecording) stopRecordingStream();
+          if (onFinish) onFinish();
+          render();
+        }
+      }, 1000);
+      render();
+    }
+
+    function startRestTimer(seconds) {
+      clearInterval(restInterval);
+      restState = { active: true, remaining: seconds, total: seconds };
+      restInterval = setInterval(() => {
+        restState.remaining -= 1;
+        if (restState.remaining <= 0) {
+          clearInterval(restInterval);
+          restState.active = false;
+          playChime();
+          showToast("Rest done — next set!");
+        }
+        render();
+      }, 1000);
+    }
+
+    async function toggleMediaCapture(key, mode, durationSec, autoStop) {
+      if (isRecording) {
+        stopRecordingStream();
+        clearInterval(timerInterval);
+        timerState.running = false;
+        showToast(mode === "audio" ? "Voice take saved for playback" : "Video take saved for playback");
+        render();
+        return;
+      }
+      mediaErrors[key] = "";
+      recordingMode = mode;
+      activeRecordKey = key;
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("API_UNAVAILABLE");
+        }
+        const constraints = mode === "audio" ? { audio: true, video: false } : { video: { facingMode: "user" }, audio: true };
+        mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+        recordedChunks = [];
+        const mimeType = mode === "audio" ? "audio/webm" : "video/webm";
+        mediaRecorder = new MediaRecorder(mediaStream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          if (recordedChunks.length > 0) {
+            const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || mimeType });
+            const url = URL.createObjectURL(blob);
+            recordedUrls[key] = url;
+            recordedMedia[key] = { url, type: mode, name: mode === "audio" ? "Live voice take" : "Live video take" };
+          }
+          activeRecordKey = null;
+          render();
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        timerState = { key, remaining: durationSec, total: durationSec, running: true };
+        render();
+        if (mode === "video") {
+          const vid = document.getElementById("videoPreview");
+          if (vid) { vid.srcObject = mediaStream; vid.play().catch(() => {}); }
+        }
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          timerState.remaining -= 1;
+          const disp = document.getElementById("liveTimerDisplay");
+          if (disp) disp.textContent = formatClock(timerState.remaining);
+          if (timerState.remaining <= 0) {
+            clearInterval(timerInterval);
+            timerState.running = false;
+            playChime();
+            if (autoStop) stopRecordingStream();
+            showToast("Recording finished!");
+          }
+        }, 1000);
+      } catch (err) {
+        activeRecordKey = null;
+        isRecording = false;
+        const label = mode === "audio" ? "microphone" : "camera & microphone";
+        mediaErrors[key] = `Live ${label} access was blocked by this preview window (${err.name || "PermissionError"}). Use <strong>Open Camera / Pick Video</strong> or <strong>Voice / Audio File</strong> right below to record with your phone's native app and play it back here.`;
+        render();
+      }
+    }
+
+    // =========================================================
+    // LOAD REALISTIC DEMO WEEK (FOR ANALYZE PREVIEW)
+    // =========================================================
+    function loadDemoWeek() {
+      state.days = {};
+      // Mon: 100% complete
+      const mon = ensureDay("mon");
+      WEEK_PLAN.mon.meals.forEach(m => mon.meals[m.id] = { status: "done" });
+      WEEK_PLAN.mon.exercises.forEach(ex => {
+        const l = ensureExerciseLog("mon", ex);
+        l.status = "done";
+        l.sets.forEach(s => s.done = true);
+      });
+      mon.comm = { stageDone: { warmup: true, record: true, playback: true, rerecord: true }, rating: 3, checks: { eye: true, clarity: true, fillers: false, structure: true }, note: "Catching myself saying 'basically' less in Take 2.", status: "done", reason: "" };
+      mon.steps = 9200; mon.water = 8;
+      DAILY_CHECKLIST.forEach(c => mon.checklist[c.id] = true);
+
+      // Tue: Mostly complete, 1 skipped meal
+      const tue = ensureDay("tue");
+      WEEK_PLAN.tue.meals.forEach(m => tue.meals[m.id] = m.id === "m_snk" ? { status: "skipped", reason: "No time" } : { status: "done" });
+      WEEK_PLAN.tue.exercises.forEach(ex => {
+        const l = ensureExerciseLog("tue", ex);
+        l.status = "done";
+        l.sets.forEach((s, i) => { s.done = true; if (ex.id === "ex_lat") s.kg = [20, 25, 30][i]; });
+      });
+      tue.comm = { stageDone: { warmup: true, record: true, playback: true, rerecord: true }, rating: 4, checks: { eye: true, clarity: true, fillers: true, structure: true }, note: "Story flow was much clearer when outlining situation -> lesson first.", status: "done", reason: "" };
+      tue.steps = 8600; tue.water = 7;
+
+      // Wed: Partial, skipped stretching
+      const wed = ensureDay("wed");
+      WEEK_PLAN.wed.meals.forEach(m => wed.meals[m.id] = m.id === "m_din" ? { status: "skipped", reason: "Swapped / ate out" } : { status: "done" });
+      WEEK_PLAN.wed.exercises.forEach(ex => {
+        const l = ensureExerciseLog("wed", ex);
+        if (ex.id === "ex_str") { l.status = "skipped"; l.reason = "No time"; }
+        else { l.status = "done"; l.sets.forEach(s => s.done = true); }
+      });
+      wed.comm = { stageDone: {}, rating: 0, checks: {}, note: "", status: "skipped", reason: "Low energy" };
+      wed.steps = 7400; wed.water = 6;
+
+      // Thu: Workout + speaking done
+      const thu = ensureDay("thu");
+      WEEK_PLAN.thu.meals.slice(0, 5).forEach(m => thu.meals[m.id] = { status: "done" });
+      WEEK_PLAN.thu.exercises.forEach(ex => {
+        const l = ensureExerciseLog("thu", ex);
+        l.status = "done";
+        l.sets.forEach(s => s.done = true);
+      });
+      thu.comm = { stageDone: { warmup: true, record: true, playback: true, rerecord: true }, rating: 4, checks: { eye: true, clarity: true, fillers: false, structure: true }, note: "Good energy and clear example.", status: "done", reason: "" };
+      thu.steps = 8100; thu.water = 8;
+
+      state.weeklyMetrics = { avgWeight: "79.4", waistCm: "90.5", energyNotes: "Stronger on Tuesday Lifeline rows; mid-week sleep dipped slightly." };
+      state.demoLoaded = true;
+      saveState();
+      render();
+      showToast("Demo week loaded in Analyze");
+    }
+
+    // =========================================================
+    // MASTER RENDER & EVENT BINDING
+    // =========================================================
+    function render() {
+      renderChrome();
+      const main = document.getElementById("mainContent");
+      const inReels = state.activeTab === "workout" && workoutViewMode === "reels";
+      main.className = inReels
+        ? "flex-1 min-h-0 overflow-hidden p-0"
+        : "flex-1 min-h-0 px-4 py-4 pb-6 space-y-4 overflow-y-auto overscroll-contain";
+      if (state.activeTab === "today") main.innerHTML = renderToday();
+      else if (state.activeTab === "workout") main.innerHTML = renderWorkout();
+      else if (state.activeTab === "speak") main.innerHTML = renderSpeak();
+      else main.innerHTML = renderAnalyze();
+      if (inReels) {
+        const track = document.getElementById("reelsTrack");
+        if (track) {
+          isProgrammaticReelScroll = true;
+          track.scrollTop = activeWorkoutIdx * track.clientHeight;
+          requestAnimationFrame(() => {
+            track.scrollTop = activeWorkoutIdx * track.clientHeight;
+            setTimeout(() => { isProgrammaticReelScroll = false; }, 120);
+          });
+        }
+      }
+      bindTabEvents();
+    }
+
+    function bindTabEvents() {
+      const plan = WEEK_PLAN[state.selectedDay];
+      const d = ensureDay(state.selectedDay);
+
+      if (state.activeTab === "today") {
+        const queue = buildDayQueue(state.selectedDay);
+        const nextItem = queue.find(i => i.status === "pending");
+
+        const startNext = document.getElementById("startNextBtn");
+        if (startNext && nextItem) {
+          startNext.onclick = () => {
+            state.activeTab = nextItem.pillar === "workout" ? "workout" : "speak";
+            if (nextItem.pillar === "workout") activeWorkoutIdx = findFirstPendingExIdx(state.selectedDay);
+            saveState(); render();
+          };
+        }
+
+        const doneNext = document.getElementById("doneNextBtn");
+        if (doneNext && nextItem) {
+          doneNext.onclick = () => {
+            d.meals[nextItem.id] = { status: "done" };
+            saveState(); render(); showToast(`Done: ${nextItem.label}`);
+          };
+        }
+
+        const skipNext = document.getElementById("skipNextBtn");
+        if (skipNext && nextItem) {
+          skipNext.onclick = () => {
+            openSkipModal(nextItem.label, (reason) => {
+              if (nextItem.pillar === "workout") {
+                plan.exercises.forEach(ex => {
+                  const l = ensureExerciseLog(state.selectedDay, ex);
+                  if (l.status === "pending") { l.status = "skipped"; l.reason = reason; }
+                });
+              } else if (nextItem.pillar === "comm") {
+                d.comm.status = "skipped"; d.comm.reason = reason;
+              } else {
+                d.meals[nextItem.id] = { status: "skipped", reason };
+              }
+            });
+          };
+        }
+
+        const goAn = document.getElementById("goAnalyzeBtn");
+        if (goAn) goAn.onclick = () => { state.activeTab = "analyze"; saveState(); render(); };
+
+        document.querySelectorAll(".step-btn").forEach(b => {
+          b.onclick = () => {
+            d.steps = Math.max(0, d.steps + Number(b.dataset.step));
+            saveState(); render();
+          };
+        });
+        document.querySelectorAll(".water-btn").forEach(b => {
+          b.onclick = () => {
+            d.water = Math.max(0, d.water + Number(b.dataset.water));
+            saveState(); render();
+          };
+        });
+        const tgl = document.getElementById("toggleTimelineBtn");
+        if (tgl) tgl.onclick = () => { timelineExpanded = !timelineExpanded; render(); };
+
+        const addMealBtn = document.getElementById("addMealBtn");
+        if (addMealBtn) addMealBtn.onclick = () => openMealEditor(null);
+
+        document.querySelectorAll("[data-medit]").forEach(btn => {
+          btn.onclick = () => openMealEditor(btn.dataset.medit);
+        });
+
+        document.querySelectorAll("[data-qtoggle]").forEach(btn => {
+          btn.onclick = () => {
+            const id = btn.dataset.qtoggle;
+            const pillar = btn.dataset.qpillar;
+            if (pillar === "workout") { state.activeTab = "workout"; saveState(); render(); return; }
+            if (pillar === "comm") {
+              d.comm.status = d.comm.status === "done" ? "pending" : "done";
+              d.comm.reason = "";
+            } else {
+              const cur = d.meals[id]?.status || "pending";
+              d.meals[id] = { status: cur === "done" ? "pending" : "done", reason: "" };
+            }
+            saveState(); render();
+          };
+        });
+        document.querySelectorAll("[data-qopen]").forEach(btn => {
+          btn.onclick = () => {
+            state.activeTab = btn.dataset.qopen === "workout" ? "workout" : "speak";
+            saveState(); render();
+          };
+        });
+        document.querySelectorAll(".chk-btn").forEach(btn => {
+          btn.onclick = () => {
+            d.checklist[btn.dataset.chk] = !d.checklist[btn.dataset.chk];
+            saveState(); render();
+          };
+        });
+      }
+
+      // Shared bindings for custom duration pickers & native camera/voice file capture
+      const bindSharedControls = () => {
+        document.querySelectorAll(".dur-step-btn").forEach(btn => {
+          btn.onclick = () => {
+            const key = btn.dataset.durkey;
+            const delta = Number(btn.dataset.durstep);
+            const fallback = key.startsWith("comm_") ? 300 : DEFAULT_SINGLE_SET_SEC;
+            const cur = getTimerSec(key, fallback);
+            setTimerSec(key, cur + delta);
+            render();
+          };
+        });
+        document.querySelectorAll(".dur-preset-btn").forEach(btn => {
+          btn.onclick = () => {
+            const key = btn.dataset.durkey;
+            setTimerSec(key, Number(btn.dataset.durpreset));
+            render();
+          };
+        });
+        document.querySelectorAll("[data-durinput]").forEach(inp => {
+          inp.onchange = () => {
+            setTimerSec(inp.dataset.durinput, Number(inp.value));
+            render();
+          };
+        });
+        document.querySelectorAll("[data-mediaupload]").forEach(inp => {
+          inp.onchange = (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const key = inp.dataset.mediaupload;
+            const type = inp.dataset.mediatype || (file.type.startsWith("audio") ? "audio" : "video");
+            const url = URL.createObjectURL(file);
+            recordedUrls[key] = url;
+            recordedMedia[key] = { url, type, name: file.name || (type === "audio" ? "Voice take" : "Video take") };
+            mediaErrors[key] = "";
+            render();
+            showToast(type === "audio" ? "Audio loaded for playback!" : "Video loaded for playback!");
+          };
+        });
+      };
+
+      if (state.activeTab === "workout") {
+        const addExBtn = document.getElementById("addExBtn");
+        if (addExBtn) addExBtn.onclick = () => openExerciseEditor(null);
+
+        if (workoutViewMode === "list") {
+          const startReelsBtn = document.getElementById("startReelsBtn");
+          if (startReelsBtn) startReelsBtn.onclick = () => {
+            stopAllTimers(); stopRecordingStream();
+            activeWorkoutIdx = findFirstPendingExIdx(state.selectedDay);
+            reelTopMode = "clip";
+            workoutViewMode = "reels";
+            render();
+          };
+          document.querySelectorAll(".launch-reel-btn").forEach(btn => {
+            btn.onclick = () => {
+              stopAllTimers(); stopRecordingStream();
+              activeWorkoutIdx = Number(btn.dataset.launchreel);
+              reelTopMode = "clip";
+              workoutViewMode = "reels";
+              render();
+            };
+          });
+          document.querySelectorAll("[data-listedit]").forEach(btn => {
+            btn.onclick = () => openExerciseEditor(Number(btn.dataset.listedit));
+          });
+          return;
+        }
+
+        const ex = plan.exercises[activeWorkoutIdx];
+        const log = ensureExerciseLog(state.selectedDay, ex);
+        const tKey = `ex_${state.selectedDay}_${ex.id}`;
+        const curExSec = getTimerSec(tKey, ex.durationSec || DEFAULT_SINGLE_SET_SEC);
+
+        const openListBtn = document.getElementById("openPlanListBtn");
+        if (openListBtn) openListBtn.onclick = () => {
+          stopAllTimers(); stopRecordingStream();
+          workoutViewMode = "list";
+          render();
+        };
+
+        const flipBtn = document.getElementById("flipReelTopBtn");
+        if (flipBtn) flipBtn.onclick = () => {
+          reelTopMode = reelTopMode === "clip" ? "timer" : "clip";
+          render();
+        };
+
+        const editExBtn = document.getElementById("editExBtn");
+        if (editExBtn) editExBtn.onclick = () => openExerciseEditor(activeWorkoutIdx);
+
+        // Vertical scroll-snap detection: only active visible slide mounts its auto-playing clip
+        const track = document.getElementById("reelsTrack");
+        if (track) {
+          track.addEventListener("scroll", () => {
+            if (isProgrammaticReelScroll) return;
+            clearTimeout(reelScrollTimer);
+            reelScrollTimer = setTimeout(() => {
+              const h = track.clientHeight || 1;
+              const newIdx = Math.max(0, Math.min(plan.exercises.length - 1, Math.round(track.scrollTop / h)));
+              if (newIdx !== activeWorkoutIdx) {
+                stopAllTimers();
+                stopRecordingStream();
+                activeWorkoutIdx = newIdx;
+                reelTopMode = "clip";
+                render();
+              }
+            }, 130);
+          }, { passive: true });
+        }
+
+        const rp = document.getElementById("restPlusBtn");
+        if (rp) rp.onclick = () => { restState.remaining += 15; render(); };
+        const rs = document.getElementById("restSkipBtn");
+        if (rs) rs.onclick = () => { clearInterval(restInterval); restState.active = false; render(); };
+
+        document.querySelectorAll("[data-setkg]").forEach(inp => {
+          inp.onchange = () => { log.sets[Number(inp.dataset.setkg)].kg = Number(inp.value) || 0; saveState(); };
+        });
+        document.querySelectorAll("[data-setreps]").forEach(inp => {
+          inp.onchange = () => { log.sets[Number(inp.dataset.setreps)].reps = Number(inp.value) || 0; saveState(); };
+        });
+        document.querySelectorAll("[data-settoggle]").forEach(btn => {
+          btn.onclick = () => {
+            const si = Number(btn.dataset.settoggle);
+            const wasDone = log.sets[si].done;
+            log.sets[si].done = !wasDone;
+            if (!wasDone && ex.restSec > 0 && si < log.sets.length - 1) startRestTimer(ex.restSec);
+            saveState(); render();
+          };
+        });
+
+        const recVBtn = document.getElementById("recordVideoTimerBtn");
+        if (recVBtn) recVBtn.onclick = () => toggleMediaCapture(tKey, "video", curExSec, true);
+
+        const recABtn = document.getElementById("recordAudioTimerBtn");
+        if (recABtn) recABtn.onclick = () => toggleMediaCapture(tKey, "audio", curExSec, true);
+
+        const texBtn = document.getElementById("toggleExTimerBtn");
+        if (texBtn) texBtn.onclick = () => startCountdown(tKey, curExSec, () => showToast(`${ex.name} timer done!`));
+
+        const rexBtn = document.getElementById("resetExTimerBtn");
+        if (rexBtn) rexBtn.onclick = () => { clearInterval(timerInterval); timerState = { key: tKey, remaining: curExSec, total: curExSec, running: false }; render(); };
+
+        const compBtn = document.getElementById("completeExBtn");
+        if (compBtn) compBtn.onclick = () => {
+          stopAllTimers(); stopRecordingStream();
+          log.status = "done";
+          log.reason = "";
+          log.sets.forEach(s => s.done = true);
+          saveState();
+          if (activeWorkoutIdx < plan.exercises.length - 1) {
+            activeWorkoutIdx += 1;
+            showToast(`Completed ${ex.name}`);
+          } else {
+            showToast("Workout complete!");
+            state.activeTab = "today";
+          }
+          render();
+        };
+
+        const skipBtn = document.getElementById("skipExBtn");
+        if (skipBtn) skipBtn.onclick = () => {
+          openSkipModal(ex.name, (reason) => {
+            stopAllTimers(); stopRecordingStream();
+            log.status = "skipped";
+            log.reason = reason;
+            if (activeWorkoutIdx < plan.exercises.length - 1) activeWorkoutIdx += 1;
+          });
+        };
+
+        bindSharedControls();
+      }
+
+      if (state.activeTab === "speak") {
+        const comm = d.comm;
+        const stage = COMM_STAGES[activeCommStageIdx];
+        const tKey = `comm_${state.selectedDay}_${stage.id}`;
+        const curCommSec = getTimerSec(tKey, stage.durationSec);
+
+        const editCommBtn = document.getElementById("editCommBtn");
+        if (editCommBtn) editCommBtn.onclick = openCommEditor;
+
+        document.querySelectorAll(".cstage-pill").forEach(btn => {
+          btn.onclick = () => {
+            stopAllTimers(); stopRecordingStream();
+            activeCommStageIdx = Number(btn.dataset.cstage);
+            render();
+          };
+        });
+
+        const recBtn = document.getElementById("commRecordBtn");
+        if (recBtn) recBtn.onclick = () => toggleMediaCapture(tKey, "video", curCommSec, true);
+
+        const audBtn = document.getElementById("commAudioBtn");
+        if (audBtn) audBtn.onclick = () => toggleMediaCapture(tKey, "audio", curCommSec, true);
+
+        const tBtn = document.getElementById("commTimerBtn");
+        if (tBtn) tBtn.onclick = () => startCountdown(tKey, curCommSec, () => showToast(`${stage.title} finished!`));
+
+        const rBtn = document.getElementById("commResetBtn");
+        if (rBtn) rBtn.onclick = () => { clearInterval(timerInterval); timerState = { key: tKey, remaining: curCommSec, total: curCommSec, running: false }; render(); };
+
+        document.querySelectorAll(".ccheck-btn").forEach(btn => {
+          btn.onclick = () => {
+            const k = btn.dataset.ccheck;
+            comm.checks[k] = !comm.checks[k];
+            saveState(); render();
+          };
+        });
+        document.querySelectorAll(".crating-btn").forEach(btn => {
+          btn.onclick = () => {
+            comm.rating = Number(btn.dataset.crating);
+            saveState(); render();
+          };
+        });
+        const noteInp = document.getElementById("commNoteInput");
+        if (noteInp) noteInp.oninput = () => { comm.note = noteInp.value; saveState(); };
+
+        const nxt = document.getElementById("commNextStageBtn");
+        if (nxt) nxt.onclick = () => {
+          stopAllTimers(); stopRecordingStream();
+          comm.stageDone[stage.id] = true;
+          if (activeCommStageIdx < COMM_STAGES.length - 1) {
+            activeCommStageIdx += 1;
+            showToast(`Stage done → ${COMM_STAGES[activeCommStageIdx].title}`);
+          } else {
+            comm.status = "done";
+            comm.reason = "";
+            showToast("Speaking session saved!");
+            state.activeTab = "today";
+          }
+          saveState(); render();
+        };
+
+        const skp = document.getElementById("commSkipBtn");
+        if (skp) skp.onclick = () => {
+          openSkipModal("Communication Practice", (reason) => {
+            stopAllTimers(); stopRecordingStream();
+            comm.status = "skipped";
+            comm.reason = reason;
+          });
+        };
+
+        bindSharedControls();
+      }
+
+      if (state.activeTab === "analyze") {
+        const wInp = document.getElementById("metricWeight");
+        if (wInp) wInp.onchange = () => { state.weeklyMetrics.avgWeight = wInp.value; saveState(); showToast("Weight saved"); };
+        const waInp = document.getElementById("metricWaist");
+        if (waInp) waInp.onchange = () => { state.weeklyMetrics.waistCm = waInp.value; saveState(); showToast("Waist saved"); };
+        const nInp = document.getElementById("metricNotes");
+        if (nInp) nInp.oninput = () => { state.weeklyMetrics.energyNotes = nInp.value; saveState(); };
+
+        const exp = document.getElementById("exportJsonBtn");
+        if (exp) exp.onclick = () => {
+          state.plan = deepClone(WEEK_PLAN);
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "daily-guide-backup.json";
+          a.click();
+          showToast("Backup JSON downloaded");
+        };
+
+        const imp = document.getElementById("importJsonInput");
+        if (imp) imp.onchange = (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              state = { ...defaultState(), ...parsed, customTimers: parsed.customTimers || {} };
+              if (parsed.plan) applyPlanFromState(state);
+              saveState(); render();
+              showToast("Backup imported!");
+            } catch (err) {
+              showToast("Invalid JSON file");
+            }
+          };
+          reader.readAsText(f);
+        };
+
+        const demo = document.getElementById("loadDemoBtn");
+        if (demo) demo.onclick = loadDemoWeek;
+
+        const rst = document.getElementById("resetAllBtn");
+        if (rst) rst.onclick = () => {
+          localStorage.removeItem(STORAGE_KEY);
+          DAY_ORDER.forEach(dId => { WEEK_PLAN[dId] = deepClone(BASE_WEEK_PLAN[dId]); });
+          state = defaultState();
+          activeWorkoutIdx = 0;
+          activeCommStageIdx = 0;
+          render();
+          showToast("All local data cleared");
+        };
+      }
+    }
+
+    // Global nav & modal bindings
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopAllTimers();
+        stopRecordingStream();
+        state.activeTab = btn.dataset.tab;
+        if (state.activeTab === "workout") activeWorkoutIdx = findFirstPendingExIdx(state.selectedDay);
+        saveState();
+        render();
+        const mc = document.getElementById("mainContent");
+        if (mc) mc.scrollTop = 0;
+      });
+    });
+
+    document.getElementById("openProfileBtn").addEventListener("click", openProfileModal);
+    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modalBackdrop") closeModal();
+    });
+
+    // Boot on today's real weekday and first uncompleted exercise
+    let lastCheckedDayId = getTodayId();
+    activeWorkoutIdx = findFirstPendingExIdx(state.selectedDay);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        const nowDay = getTodayId();
+        if (nowDay !== lastCheckedDayId) {
+          lastCheckedDayId = nowDay;
+          state.selectedDay = nowDay;
+          activeWorkoutIdx = findFirstPendingExIdx(nowDay);
+          activeCommStageIdx = 0;
+          saveState();
+          render();
+          showToast(`Good day! Switched to ${WEEK_PLAN[nowDay].name}`);
+        }
+      }
+    });
+    render();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
