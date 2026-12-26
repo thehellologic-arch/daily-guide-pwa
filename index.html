@@ -397,12 +397,26 @@
     const MORNING_ROUTINE_CLIP_URL = "https://www.youtube.com/shorts/yA8MWqjze2k";
     const MORNING_ROUTINE_TITLE = "6 Minute Morning Routine (@SnaaYoga)";
     const MORNING_ROUTINE_EXERCISES = [
-      { id: "ex_mr_pump", name: "Pump Stretch", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "From the 6-Minute Morning Routine Short (3 sets × 30s default).", clipUrl: MORNING_ROUTINE_CLIP_URL, clipTitle: MORNING_ROUTINE_TITLE },
-      { id: "ex_mr_wgs", name: "World's Greatest Stretch", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "Open hips, thoracic spine, and hamstrings (3 sets × 30s default).", clipUrl: MORNING_ROUTINE_CLIP_URL, clipTitle: MORNING_ROUTINE_TITLE },
-      { id: "ex_mr_yogi", name: "Yogi Squat", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "Hold deep squat with upright chest (3 sets × 30s default).", clipUrl: MORNING_ROUTINE_CLIP_URL, clipTitle: MORNING_ROUTINE_TITLE },
-      { id: "ex_mr_crab", name: "Crab Pulses", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "Controlled pulses for shoulders, glutes, and core (3 sets × 30s default).", clipUrl: MORNING_ROUTINE_CLIP_URL, clipTitle: MORNING_ROUTINE_TITLE },
-      { id: "ex_mr_wipers", name: "Windshield Wipers", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "Side-to-side hip and lower-back mobility (3 sets × 30s default).", clipUrl: MORNING_ROUTINE_CLIP_URL, clipTitle: MORNING_ROUTINE_TITLE }
+      { id: "ex_mr_pump", name: "Pump Stretch", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "Step 1 of the 6-Minute Morning Routine Short (3 sets × 30s default).", clipUrl: MORNING_ROUTINE_CLIP_URL, clipTitle: MORNING_ROUTINE_TITLE },
+      { id: "ex_mr_wgs", name: "World's Greatest Stretch", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "Open hips, thoracic spine, and hamstrings (part of Step 1 morning routine clip)." },
+      { id: "ex_mr_yogi", name: "Yogi Squat", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "Hold deep squat with upright chest (part of Step 1 morning routine clip)." },
+      { id: "ex_mr_crab", name: "Crab Pulses", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "Controlled pulses for shoulders, glutes, and core (part of Step 1 morning routine clip)." },
+      { id: "ex_mr_wipers", name: "Windshield Wipers", kind: "sets_timer", sets: 3, durationSec: 30, targetLabel: "30 sec", restSec: 20, equipment: "Morning · Mat", note: "Side-to-side hip and lower-back mobility (part of Step 1 morning routine clip)." }
     ];
+
+    const CORE_CHALLENGE_EXERCISE = {
+      id: "ex_core_clip",
+      name: "30-Second Core Challenge",
+      kind: "sets_timer",
+      sets: 3,
+      durationSec: 30,
+      targetLabel: "30 sec",
+      restSec: 45,
+      equipment: "Yoga mat",
+      note: "Belly-fat / core finisher clip—watch the Short, then hit Start (30s default).",
+      clipUrl: "https://www.youtube.com/shorts/KZc3LI5HT_A",
+      clipTitle: "Forget Planks! 30-Second Core Challenge"
+    };
 
     const ABS_CLIP_EXERCISE = {
       id: "ex_abs_clip",
@@ -442,9 +456,14 @@
       }
     });
 
-    // Add 6-Pack Abs & Core Short on Mon / Wed / Fri (core & full-body days)
-    ["mon", "wed", "fri"].forEach(dId => {
-      if (WEEK_PLAN[dId] && Array.isArray(WEEK_PLAN[dId].exercises)) {
+    // Spread your 2 distinct core/abs Shorts across the week (no single repeated video!)
+    ["tue", "thu", "sat"].forEach(dId => {
+      if (WEEK_PLAN[dId] && Array.isArray(WEEK_PLAN[dId].exercises) && !WEEK_PLAN[dId].exercises.some(e => e.id === "ex_core_clip")) {
+        WEEK_PLAN[dId].exercises.push(deepClone(CORE_CHALLENGE_EXERCISE));
+      }
+    });
+    ["mon", "wed", "fri", "sun"].forEach(dId => {
+      if (WEEK_PLAN[dId] && Array.isArray(WEEK_PLAN[dId].exercises) && !WEEK_PLAN[dId].exercises.some(e => e.id === "ex_abs_clip")) {
         WEEK_PLAN[dId].exercises.push(deepClone(ABS_CLIP_EXERCISE));
       }
     });
@@ -518,6 +537,31 @@
             }
           });
           st.seededAbsClipV4 = true;
+        }
+        // One-time migration: remove duplicate yA8MWqjze2k clip from morning steps 2–5 and distribute distinct Shorts
+        if (!st.seededUniqueClipsV5) {
+          const mrDupIds = new Set(["ex_mr_wgs", "ex_mr_yogi", "ex_mr_crab", "ex_mr_wipers"]);
+          DAY_ORDER.forEach(dId => {
+            if (st.plan[dId] && Array.isArray(st.plan[dId].exercises)) {
+              st.plan[dId].exercises.forEach(ex => {
+                if (mrDupIds.has(ex.id) && ex.clipUrl === MORNING_ROUTINE_CLIP_URL) {
+                  delete ex.clipUrl;
+                  delete ex.clipTitle;
+                }
+              });
+            }
+          });
+          ["mon", "tue", "thu", "sat"].forEach(dId => {
+            if (st.plan[dId] && Array.isArray(st.plan[dId].exercises) && !st.plan[dId].exercises.some(e => e.id === "ex_core_clip")) {
+              st.plan[dId].exercises.push(deepClone(CORE_CHALLENGE_EXERCISE));
+            }
+          });
+          ["mon", "wed", "fri", "sun"].forEach(dId => {
+            if (st.plan[dId] && Array.isArray(st.plan[dId].exercises) && !st.plan[dId].exercises.some(e => e.id === "ex_abs_clip")) {
+              st.plan[dId].exercises.push(deepClone(ABS_CLIP_EXERCISE));
+            }
+          });
+          st.seededUniqueClipsV5 = true;
         }
         DAY_ORDER.forEach(dId => {
           if (st.plan[dId]) WEEK_PLAN[dId] = deepClone(st.plan[dId]);
