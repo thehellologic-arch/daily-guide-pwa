@@ -432,6 +432,62 @@
       clipTitle: "Ready to Build Stronger 6-Pack Abs? (@sassfitness)"
     };
 
+    const EXERCISE_CLIPS = {
+      ex_mr_pump:   { url: "https://www.youtube.com/shorts/yA8MWqjze2k", title: "Pump Stretch — 6-Min Morning Routine" },
+      ex_mr_wgs:    { url: "https://www.youtube.com/shorts/PE-UuERblwA", title: "World's Greatest Stretch" },
+      ex_mr_yogi:   { url: "https://www.youtube.com/shorts/d-YleDG6Xu4", title: "Malasana (Yogi Squat) Form" },
+      ex_mr_crab:   { url: "https://www.youtube.com/shorts/Ri7SoWB8Lus", title: "Crab Pulses Demo" },
+      ex_mr_wipers: { url: "https://www.youtube.com/shorts/WlKJw8-uzyI", title: "Hip Windshield Wipers" },
+      ex_jj:        { url: "https://www.youtube.com/shorts/GKXffXt09dk", title: "Jumping Jacks Form" },
+      ex_pu:        { url: "https://www.youtube.com/shorts/wD1M-f69Yy8", title: "Perfect Push-Up Technique" },
+      ex_dfp:       { url: "https://www.youtube.com/shorts/TvPviMnKg6s", title: "Dumbbell Floor Press Form" },
+      ex_dsp:       { url: "https://www.youtube.com/shorts/bQPhGIJJ-jQ", title: "Dumbbell Shoulder Press Form" },
+      ex_tri:       { url: "https://www.youtube.com/shorts/b_r_LW4HEcM", title: "Overhead DB Triceps Extension" },
+      ex_rc:        { url: "https://www.youtube.com/shorts/p90V4MrtXcw", title: "Reverse Crunches Form" },
+      ex_pl:        { url: "https://www.youtube.com/shorts/oPgZR4jlZi4", title: "Perfect Plank Technique" },
+      ex_core_clip: { url: "https://www.youtube.com/shorts/KZc3LI5HT_A", title: "30-Second Core Challenge" },
+      ex_abs_clip:  { url: "https://www.youtube.com/shorts/deKfgYQm_hU", title: "6-Pack Abs & Core Clip" },
+      ex_pull:      { url: "https://www.youtube.com/shorts/eDP_OOhMTZ4", title: "Pull-Up Form Guide" },
+      ex_row_tue:   { url: "https://www.youtube.com/shorts/Zkkb0g-j05Y", title: "One-Arm Dumbbell Row" },
+      ex_row_fri:   { url: "https://www.youtube.com/shorts/ha3CnSZheb4", title: "Two-Arm Dumbbell Row" },
+      ex_lat:       { url: "https://www.youtube.com/shorts/z-lxcsIN4T4", title: "Lat Pulldown Form" },
+      ex_curl:      { url: "https://www.youtube.com/shorts/-_E6oPLEK7o", title: "Dumbbell Bicep Curl Form" },
+      ex_hcurl:     { url: "https://www.youtube.com/shorts/dA0aD6sv1CA", title: "Hammer Curl Form" },
+      ex_dbug:      { url: "https://www.youtube.com/shorts/rLwILN9NTlY", title: "Dead Bug Core Exercise" },
+      ex_skip:      { url: "https://www.youtube.com/shorts/QwNBPOn1vJQ", title: "Jump Rope Beginner Tips" },
+      ex_mc:        { url: "https://www.youtube.com/shorts/fpmWW6iXfes", title: "Mountain Climbers Form" },
+      ex_bc:        { url: "https://www.youtube.com/shorts/M41tsznjktc", title: "Bicycle Crunch Form" },
+      ex_lr:        { url: "https://www.youtube.com/shorts/fbGDQGHxvHk", title: "Leg Raises Form" },
+      ex_str:       { url: "https://www.youtube.com/shorts/IPV0z-MAljM", title: "Gentle Hip Mobility Stretch" },
+      ex_sq:        { url: "https://www.youtube.com/shorts/H9GIaOK2vBc", title: "Bodyweight Squats Form" },
+      ex_rdl:       { url: "https://www.youtube.com/shorts/wqMYwk_-P14", title: "Dumbbell RDL Form" },
+      ex_lunge:     { url: "https://www.youtube.com/shorts/w7pyyqLorJ4", title: "Reverse Lunges Guide" },
+      ex_calf:      { url: "https://www.youtube.com/shorts/6Xyn1Ag0Lfg", title: "Calf Raises Form" },
+      ex_latr:      { url: "https://www.youtube.com/shorts/dqFuKpmjz30", title: "Dumbbell Lateral Raise Form" },
+      ex_sp:        { url: "https://www.youtube.com/shorts/S6ynUeOWiPQ", title: "Shoulder Press Breakdown" },
+      ex_spl:       { url: "https://www.youtube.com/shorts/WWPpxTrE0Uk", title: "Side Plank Form" },
+      ex_dsq:       { url: "https://www.youtube.com/shorts/6M-wbbh1W70", title: "Dumbbell Goblet Squat Form" },
+      ex_life:      { url: "https://www.youtube.com/shorts/NXpRKhXg2P8", title: "Cable Chest Press Form" },
+      ex_otri:      { url: "https://www.youtube.com/shorts/vS5pWxLmtUw", title: "Overhead Triceps Extension" },
+      ex_mob:       { url: "https://www.youtube.com/shorts/QTYj31Wv_oI", title: "90/90 Mobility & Stretching" },
+      ex_band:      { url: "https://www.youtube.com/shorts/U8OdfnlwIac", title: "Resistance Band Pull Apart" }
+    };
+
+    function assignExerciseClips(planObj) {
+      DAY_ORDER.forEach(dId => {
+        const dp = planObj[dId];
+        if (!dp || !Array.isArray(dp.exercises)) return;
+        dp.exercises.forEach(ex => {
+          let entry = EXERCISE_CLIPS[ex.id];
+          if (ex.id === "ex_row") entry = dId === "fri" ? EXERCISE_CLIPS.ex_row_fri : EXERCISE_CLIPS.ex_row_tue;
+          if (entry && !ex.userCustomClip) {
+            ex.clipUrl = entry.url;
+            ex.clipTitle = entry.title;
+          }
+        });
+      });
+    }
+
     const COMM_STAGES = [
       { id: "warmup", title: "1. Warm-up", durationSec: 300, hint: "Talk freely about the topic for 5 minutes—no judgment, just loosen up." },
       { id: "record", title: "2. Record Take 1", durationSec: 300, hint: "Record a 5-minute video take. Keep eyes on the camera lens." },
@@ -471,6 +527,8 @@
     // Give Monday's first core clip its full title
     const monCoreClip = WEEK_PLAN.mon.exercises.find(e => e.id === "ex_core_clip");
     if (monCoreClip) monCoreClip.clipTitle = "Forget Planks! 30-Second Core Challenge";
+
+    assignExerciseClips(WEEK_PLAN);
 
     const BASE_WEEK_PLAN = deepClone(WEEK_PLAN);
 
@@ -563,6 +621,11 @@
           });
           st.seededUniqueClipsV5 = true;
         }
+        // One-time migration: map every exercise to its own distinct verified demo Short
+        if (!st.seededAllExerciseClipsV6) {
+          assignExerciseClips(st.plan);
+          st.seededAllExerciseClipsV6 = true;
+        }
         DAY_ORDER.forEach(dId => {
           if (st.plan[dId]) WEEK_PLAN[dId] = deepClone(st.plan[dId]);
         });
@@ -590,6 +653,8 @@
     let activeWorkoutIdx = 0;
     let workoutViewMode = "reels"; // "reels" | "list"
     let reelTopMode = "clip"; // "clip" | "timer"
+    let reelInteractMode = false; // allows tapping YouTube iframe controls directly
+    let reelShowRecorder = false; // expandable inline recorder dock
     let reelScrollTimer = null;
     let isProgrammaticReelScroll = false;
     let activeCommStageIdx = 0;
@@ -1210,78 +1275,7 @@
       const plan = WEEK_PLAN[state.selectedDay];
       const d = ensureDay(state.selectedDay);
       if (activeWorkoutIdx >= plan.exercises.length) activeWorkoutIdx = 0;
-      const activeEx = plan.exercises[activeWorkoutIdx];
-
-      const renderTopHalf = (ex, tKey, curExSec, rem) => {
-        const ytId = extractYouTubeId(ex.clipUrl);
-        const showClip = !!ex.clipUrl && reelTopMode === "clip";
-        if (showClip && ytId) {
-          return `
-            <div class="relative w-full h-full bg-black overflow-hidden">
-              <iframe src="https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&playsinline=1&rel=0&controls=1"
-                title="${escapeAttr(ex.clipTitle || ex.name)}"
-                class="w-full h-full border-0"
-                referrerpolicy="strict-origin-when-cross-origin"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowfullscreen></iframe>
-              <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 pointer-events-none">
-                <button id="flipReelTopBtn" type="button"
-                  class="pointer-events-auto px-2.5 py-1 rounded-lg bg-black/75 text-white text-xs font-semibold backdrop-blur tap-active">
-                  ⏱ Timer View
-                </button>
-                <a href="${escapeAttr(ex.clipUrl)}" target="_blank" rel="noopener noreferrer"
-                  class="pointer-events-auto px-2.5 py-1 rounded-lg bg-black/75 text-white text-xs font-semibold backdrop-blur tap-active">
-                  Watch ↗
-                </a>
-              </div>
-            </div>
-          `;
-        }
-        // Visual countdown ring stage (used when no clip OR user toggled Timer View)
-        const r = 46, circ = 2 * Math.PI * r;
-        const pct = curExSec > 0 ? Math.max(0, Math.min(1, rem / curExSec)) : 0;
-        const offset = circ * (1 - pct);
-        const isLong = curExSec >= 300;
-        const quickPresets = isLong
-          ? [{ l: "5m", s: 300 }, { l: "8m", s: 480 }, { l: "10m", s: 600 }, { l: "30m", s: 1800 }]
-          : [{ l: "15s", s: 15 }, { l: "30s", s: 30 }, { l: "45s", s: 45 }, { l: "60s", s: 60 }];
-        return `
-          <div class="relative w-full h-full bg-[var(--secondary)] flex flex-col items-center justify-center gap-2 px-4 py-2">
-            ${ex.clipUrl ? `
-              <button id="flipReelTopBtn" type="button"
-                class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold tap-active">
-                ▶ Clip
-              </button>
-              <a href="${escapeAttr(ex.clipUrl)}" target="_blank" rel="noopener noreferrer"
-                class="absolute top-2 left-2 px-2.5 py-1 rounded-lg bg-[var(--error)] text-white text-xs font-semibold tap-active">
-                YouTube ↗
-              </a>
-            ` : `<span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">${ex.equipment}</span>`}
-            <div class="relative w-28 h-28 flex items-center justify-center">
-              <svg width="112" height="112" viewBox="0 0 112 112" class="-rotate-90">
-                <circle cx="56" cy="56" r="${r}" fill="none" stroke-width="7" class="ring-track" />
-                <circle id="reelRingProgress" cx="56" cy="56" r="${r}" fill="none" stroke-width="7"
-                  stroke="var(--primary)" stroke-linecap="round"
-                  stroke-dasharray="${circ}" stroke-dashoffset="${offset}" class="ring-progress" />
-              </svg>
-              <div id="liveTimerDisplay" class="absolute inset-0 flex items-center justify-center text-2xl font-mono font-bold tabular-nums">${formatClock(rem)}</div>
-            </div>
-            <div class="flex items-center gap-2">
-              <button id="toggleExTimerBtn" type="button" class="px-5 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold tap-active">
-                ${timerState.key === tKey && timerState.running ? "Pause" : "Start"}
-              </button>
-              <button id="resetExTimerBtn" type="button" class="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-medium tap-active">↺</button>
-            </div>
-            <div class="flex gap-1.5">
-              ${quickPresets.map(p => `
-                <button type="button" data-durpreset="${p.s}" data-durkey="${tKey}"
-                  class="dur-preset-btn px-2 py-0.5 rounded-lg text-xs font-mono border tap-active
-                  ${curExSec === p.s ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]'}">${p.l}</button>
-              `).join("")}
-            </div>
-          </div>
-        `;
-      };
+      const onOffIcon = state.voiceCount !== false;
 
       const slidesHtml = plan.exercises.map((ex, idx) => {
         const isActive = idx === activeWorkoutIdx;
@@ -1290,137 +1284,211 @@
         const curExSec = getTimerSec(tKey, ex.durationSec || DEFAULT_SINGLE_SET_SEC);
 
         if (!isActive) {
-          // Lightweight non-iframe slide while off-screen (saves iPhone battery & heat)
           return `
-            <div class="reel-slide flex flex-col bg-[var(--card)]">
-              <div class="h-[46%] min-h-[200px] bg-[var(--secondary)] flex flex-col items-center justify-center gap-2 px-6 text-center">
-                <span class="text-xs font-mono text-[var(--muted-foreground)]">Step ${idx + 1} / ${plan.exercises.length}</span>
-                <div class="text-lg font-semibold leading-snug">${ex.name}</div>
-                <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)]">
-                  ${ex.clipUrl ? "▶ Has Video Clip · " : ""}${ex.sets} sets · ${formatClock(curExSec)}
-                </span>
-              </div>
-              <div class="flex-1 flex flex-col items-center justify-center text-xs text-[var(--muted-foreground)] gap-1">
-                <span>${log.status === "done" ? "✓ Completed" : log.status === "skipped" ? "– Skipped" : "Swipe to load"}</span>
-              </div>
+            <div class="reel-slide relative flex flex-col items-center justify-center bg-black text-white px-6 text-center gap-2">
+              <span class="text-xs font-mono opacity-70">Step ${idx + 1} / ${plan.exercises.length}</span>
+              <div class="text-xl font-semibold leading-snug">${ex.name}</div>
+              <span class="text-xs px-3 py-1 rounded-full bg-white/15 backdrop-blur">
+                ${ex.clipUrl ? "▶ Demo Clip · " : ""}${ex.sets} sets · ${formatClock(curExSec)}
+              </span>
+              <span class="text-xs opacity-60 mt-1">${log.status === "done" ? "✓ Completed" : log.status === "skipped" ? "– Skipped" : "Swipe to load"}</span>
             </div>
           `;
         }
 
         const rem = timerState.key === tKey ? timerState.remaining : curExSec;
-        const showingClipOnTop = !!ex.clipUrl && reelTopMode === "clip";
+        const ytId = extractYouTubeId(ex.clipUrl);
+        const showingClip = !!ytId && reelTopMode === "clip";
         const exMedia = recordedMedia[tKey];
         const exErr = mediaErrors[tKey];
+        const isLong = curExSec >= 300;
+        const stepDelta = isLong ? 60 : 5;
 
-        const compactSetsHtml = (ex.kind === "sets_weighted" || ex.kind === "sets_reps") ? `
-          <div class="space-y-1">
+        // Ring for non-clip exercises OR when user switches to Timer View
+        const r = 56, circ = 2 * Math.PI * r;
+        const pct = curExSec > 0 ? Math.max(0, Math.min(1, rem / curExSec)) : 0;
+        const offset = circ * (1 - pct);
+
+        const mediaLayer = showingClip ? `
+          <iframe src="https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&playsinline=1&rel=0&modestbranding=1&controls=${reelInteractMode ? '1' : '0'}&iv_load_policy=3&fs=0&disablekb=1"
+            title="${escapeAttr(ex.clipTitle || ex.name)}"
+            class="absolute inset-0 w-full h-full border-0 ${reelInteractMode ? 'pointer-events-auto' : 'pointer-events-none'}"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+          <!-- Swipe-safe transparent overlay (lets you swipe up/down right over the video!) -->
+          ${!reelInteractMode ? `<div class="absolute inset-0 z-10 pointer-events-none"></div>` : ''}
+        ` : `
+          <div class="absolute inset-0 bg-[var(--secondary)] flex flex-col items-center justify-center pb-40 gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">${ex.equipment}</span>
+            <div class="relative w-36 h-36 flex items-center justify-center">
+              <svg width="144" height="144" viewBox="0 0 144 144" class="-rotate-90">
+                <circle cx="72" cy="72" r="${r}" fill="none" stroke-width="8" class="ring-track" />
+                <circle id="reelRingProgress" cx="72" cy="72" r="${r}" fill="none" stroke-width="8"
+                  stroke="var(--primary)" stroke-linecap="round"
+                  stroke-dasharray="${circ}" stroke-dashoffset="${offset}" class="ring-progress" />
+              </svg>
+              <div id="liveTimerDisplayRing" class="absolute inset-0 flex items-center justify-center text-3xl font-mono font-bold tabular-nums">${formatClock(rem)}</div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] max-w-[260px] text-center leading-snug">${ex.note}</p>
+          </div>
+        `;
+
+        // Set 1, Set 2, Set 3 pills at bottom (with kg/reps inline if weighted/rep exercise)
+        const setsBottomHtml = (ex.kind === "sets_weighted" || ex.kind === "sets_reps") ? `
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
             ${log.sets.map((s, si) => `
-              <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg border ${s.done ? 'bg-[var(--secondary)] border-[var(--success)]/50' : 'bg-[var(--background)] border-[var(--border)]'}">
-                <span class="text-xs font-semibold w-8 shrink-0">S${si + 1}</span>
+              <div class="shrink-0 flex items-center gap-1 px-2 py-1.5 rounded-xl border ${s.done ? 'bg-[var(--success)]/25 border-[var(--success)] text-white' : 'bg-white/10 border-white/25 text-white'}">
+                <button type="button" data-settoggle="${si}" class="text-xs font-semibold whitespace-nowrap tap-active">
+                  Set ${si + 1}${s.done ? ' ✓' : ''}
+                </button>
                 ${ex.kind === "sets_weighted" ? `
-                  <input type="number" step="0.5" min="0" data-setkg="${si}" value="${s.kg}" aria-label="Weight kg"
-                    class="w-14 px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-mono tabular-nums" />
-                  <span class="text-xs text-[var(--muted-foreground)]">kg</span>
+                  <input type="number" step="0.5" min="0" data-setkg="${si}" value="${s.kg}" aria-label="kg"
+                    class="w-11 px-1 py-0.5 rounded bg-black/50 border border-white/20 text-xs font-mono text-white text-center tabular-nums" />
+                  <span class="text-xs opacity-70">kg</span>
                 ` : ''}
-                <input type="number" step="1" min="0" data-setreps="${si}" value="${s.reps}" aria-label="Reps"
-                  class="w-12 px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-mono tabular-nums" />
-                <span class="text-xs text-[var(--muted-foreground)] flex-1">reps</span>
-                <button type="button" data-settoggle="${si}"
-                  class="w-7 h-7 rounded-lg flex items-center justify-center border text-xs font-bold tap-active
-                  ${s.done ? 'bg-[var(--success)] border-[var(--success)] text-white' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)]'}">✓</button>
+                <input type="number" step="1" min="0" data-setreps="${si}" value="${s.reps}" aria-label="reps"
+                  class="w-9 px-1 py-0.5 rounded bg-black/50 border border-white/20 text-xs font-mono text-white text-center tabular-nums" />
               </div>
             `).join("")}
           </div>
         ` : `
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <div class="grid grid-cols-3 gap-1.5">
             ${log.sets.map((s, si) => `
               <button type="button" data-settoggle="${si}"
-                class="flex-1 min-w-[68px] py-1.5 px-2 rounded-lg border text-xs font-semibold tap-active
-                ${s.done ? 'bg-[var(--success)] border-[var(--success)] text-white' : 'bg-[var(--background)] border-[var(--border)] text-[var(--foreground)]'}">
-                S${si + 1} ${s.done ? '✓' : `· ${formatClock(curExSec)}`}
+                class="py-2 px-1 rounded-xl border text-xs font-semibold tap-active transition
+                ${s.done ? 'bg-[var(--success)] border-[var(--success)] text-white' : 'bg-white/12 border-white/25 text-white backdrop-blur'}">
+                Set ${si + 1} ${s.done ? '✓' : `· ${formatClock(curExSec)}`}
               </button>
             `).join("")}
           </div>
         `;
 
+        const scrimClass = showingClip
+          ? "bg-gradient-to-t from-black/95 via-black/75 to-transparent text-white"
+          : "bg-[var(--card)]/95 border-t border-[var(--card-border)] text-[var(--foreground)] backdrop-blur";
+
+        const subtleBtn = showingClip
+          ? "bg-white/15 border-white/25 text-white"
+          : "bg-[var(--background)] border-[var(--border)] text-[var(--foreground)]";
+
         return `
-          <div class="reel-slide flex flex-col bg-[var(--card)]">
-            <!-- UPPER HALF: Auto-play clip OR big countdown ring -->
-            <div class="h-[46%] min-h-[200px] shrink-0 border-b border-[var(--card-border)]">
-              ${renderTopHalf(ex, tKey, curExSec, rem)}
+          <div class="reel-slide relative overflow-hidden ${showingClip ? 'bg-black' : 'bg-[var(--secondary)]'}">
+            ${mediaLayer}
+
+            <!-- Floating Top Controls Inside Full View -->
+            <div class="absolute top-0 left-0 right-0 z-20 px-3 pt-2.5 pb-6 flex items-center justify-between gap-2 ${showingClip ? 'bg-gradient-to-b from-black/75 to-transparent text-white' : 'text-[var(--foreground)]'}">
+              <button id="openPlanListBtn" type="button" class="px-2.5 py-1.5 rounded-full text-xs font-semibold border backdrop-blur tap-active ${subtleBtn}">
+                ← List
+              </button>
+              <span class="px-2.5 py-1 rounded-full text-xs font-mono font-semibold backdrop-blur ${showingClip ? 'bg-black/50 text-white' : 'bg-[var(--card)] border border-[var(--border)]'}">
+                ${activeWorkoutIdx + 1} / ${plan.exercises.length}
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button id="reelSoundBtn" type="button" aria-label="Toggle voice countdown" class="w-8 h-8 rounded-full border backdrop-blur flex items-center justify-center text-xs tap-active ${subtleBtn}">
+                  ${onOffIcon ? "🔊" : "🔇"}
+                </button>
+                <button id="editExBtn" type="button" class="px-2.5 py-1.5 rounded-full text-xs font-semibold border backdrop-blur tap-active ${subtleBtn}">
+                  Edit
+                </button>
+              </div>
             </div>
 
-            <!-- BOTTOM HALF: Title, timer pill, sets, recorder, Done/Skip -->
-            <div class="flex-1 min-h-0 overflow-y-auto px-3.5 py-2.5 flex flex-col justify-between gap-2">
-              <div class="space-y-2">
-                <!-- Title & inline timer pill when clip is on top -->
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="text-xs font-medium text-[var(--primary)] truncate">${ex.id.startsWith("ex_mr_") ? "Morning Routine" : plan.focus} · ${ex.sets} sets</div>
-                    <h3 class="text-base font-semibold leading-tight truncate">${ex.name}</h3>
-                  </div>
-                  ${showingClipOnTop ? `
-                    <div class="shrink-0 flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--background)] px-2 py-1">
-                      <span id="liveTimerDisplay" class="text-sm font-mono font-bold tabular-nums">${formatClock(rem)}</span>
-                      <button id="toggleExTimerBtn" type="button" class="px-2 py-0.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold tap-active">
-                        ${timerState.key === tKey && timerState.running ? "⏸" : "▶"}
-                      </button>
-                    </div>
-                  ` : ''}
+            <!-- Right-Edge Vertical Navigation Arrows + Clip/Controls Toggle -->
+            <div class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2">
+              <button id="reelPrevBtn" type="button" aria-label="Previous exercise" ${activeWorkoutIdx === 0 ? 'disabled' : ''}
+                class="w-9 h-9 rounded-full border backdrop-blur flex items-center justify-center text-xs font-bold tap-active ${subtleBtn} ${activeWorkoutIdx === 0 ? 'opacity-35' : ''}">▲</button>
+              <button id="reelNextBtn" type="button" aria-label="Next exercise" ${activeWorkoutIdx >= plan.exercises.length - 1 ? 'disabled' : ''}
+                class="w-9 h-9 rounded-full border backdrop-blur flex items-center justify-center text-xs font-bold tap-active ${subtleBtn} ${activeWorkoutIdx >= plan.exercises.length - 1 ? 'opacity-35' : ''}">▼</button>
+              ${ytId ? `
+                <button id="flipReelTopBtn" type="button" title="Switch clip / timer view"
+                  class="w-9 h-9 rounded-full border backdrop-blur flex items-center justify-center text-xs font-bold tap-active ${subtleBtn}">
+                  ${reelTopMode === "clip" ? "⏱" : "▶"}
+                </button>
+                ${showingClip ? `
+                  <button id="toggleReelInteractBtn" type="button" title="Tap video controls"
+                    class="w-9 h-9 rounded-full border backdrop-blur flex items-center justify-center text-xs font-bold tap-active ${reelInteractMode ? 'bg-[var(--primary)] border-[var(--primary)] text-white' : subtleBtn}">
+                    ${reelInteractMode ? "🔓" : "✋"}
+                  </button>` : ''}
+              ` : ''}
+            </div>
+
+            <!-- Floating Bottom Dock: Title + Set 1 / Set 2 / Set 3 + Prominent Timer + Actions -->
+            <div class="absolute bottom-0 left-0 right-0 z-20 px-3.5 pt-8 pb-3 space-y-2 ${scrimClass}">
+              <div class="flex items-end justify-between gap-2 pr-10">
+                <div class="min-w-0">
+                  <div class="text-xs font-medium opacity-80 truncate">${ex.id.startsWith("ex_mr_") ? "Morning Routine" : plan.focus} · ${ex.sets} sets</div>
+                  <h3 class="text-base font-bold leading-tight truncate">${ex.name}</h3>
                 </div>
+                <button id="toggleRecorderDockBtn" type="button"
+                  class="shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold border tap-active ${reelShowRecorder ? 'bg-[var(--error)] border-[var(--error)] text-white' : subtleBtn}">
+                  ${reelShowRecorder ? "Close Rec" : "● Rec"}
+                </button>
+              </div>
 
-                ${restState.active ? `
-                  <div class="rounded-xl bg-[var(--secondary)] px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
-                    <span class="font-semibold text-[var(--primary)]">Rest: <span class="font-mono tabular-nums">${formatClock(restState.remaining)}</span></span>
-                    <div class="flex gap-1">
-                      <button id="restPlusBtn" type="button" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)]">+15s</button>
-                      <button id="restSkipBtn" type="button" class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Go</button>
-                    </div>
-                  </div>
-                ` : ''}
-
-                ${compactSetsHtml}
-
-                <!-- Inline Recording Controls -->
-                <div class="space-y-1.5">
+              ${reelShowRecorder ? `
+                <div class="rounded-xl p-2 border space-y-1.5 ${showingClip ? 'bg-black/80 border-white/20' : 'bg-[var(--background)] border-[var(--border)]'}">
                   ${isRecording && activeRecordKey === tKey && recordingMode === "video"
-                    ? `<video id="videoPreview" playsinline muted class="w-full rounded-xl bg-black max-h-24 object-cover"></video>`
+                    ? `<video id="videoPreview" playsinline muted class="w-full rounded-lg bg-black max-h-24 object-cover"></video>`
                     : exMedia && exMedia.type === "video"
-                    ? `<video src="${exMedia.url}" playsinline controls class="w-full rounded-xl bg-black max-h-24 object-cover"></video>`
+                    ? `<video src="${exMedia.url}" playsinline controls class="w-full rounded-lg bg-black max-h-24 object-cover"></video>`
                     : exMedia && exMedia.type === "audio"
                     ? `<audio src="${exMedia.url}" controls class="w-full h-8"></audio>`
                     : `<video id="videoPreview" playsinline muted class="hidden"></video>`}
-                  ${exErr ? `<div class="rounded-lg border border-[var(--warning)]/40 bg-[var(--warning)]/10 px-2.5 py-1 text-xs leading-snug">${exErr}</div>` : ''}
+                  ${exErr ? `<div class="text-xs text-[var(--warning)] leading-snug">${exErr}</div>` : ''}
                   <div class="grid grid-cols-4 gap-1 text-xs">
-                    <button id="recordVideoTimerBtn" type="button" class="py-2 rounded-lg font-semibold tap-active ${isRecording && activeRecordKey === tKey && recordingMode === 'video' ? 'bg-[var(--error)] text-white' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">
+                    <button id="recordVideoTimerBtn" type="button" class="py-1.5 rounded-lg font-semibold tap-active ${isRecording && activeRecordKey === tKey && recordingMode === 'video' ? 'bg-[var(--error)] text-white' : subtleBtn}">
                       ${isRecording && activeRecordKey === tKey && recordingMode === 'video' ? "Stop" : "Video"}
                     </button>
-                    <button id="recordAudioTimerBtn" type="button" class="py-2 rounded-lg font-semibold tap-active ${isRecording && activeRecordKey === tKey && recordingMode === 'audio' ? 'bg-[var(--error)] text-white' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">
+                    <button id="recordAudioTimerBtn" type="button" class="py-1.5 rounded-lg font-semibold tap-active ${isRecording && activeRecordKey === tKey && recordingMode === 'audio' ? 'bg-[var(--error)] text-white' : subtleBtn}">
                       ${isRecording && activeRecordKey === tKey && recordingMode === 'audio' ? "Stop" : "Voice"}
                     </button>
-                    <label class="py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium text-center cursor-pointer tap-active">
+                    <label class="py-1.5 rounded-lg border font-medium text-center cursor-pointer tap-active ${subtleBtn}">
                       Cam
                       <input type="file" accept="video/*" capture="user" data-mediaupload="${tKey}" data-mediatype="video" class="hidden" />
                     </label>
-                    <label class="py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium text-center cursor-pointer tap-active">
+                    <label class="py-1.5 rounded-lg border font-medium text-center cursor-pointer tap-active ${subtleBtn}">
                       File
                       <input type="file" accept="audio/*" data-mediaupload="${tKey}" data-mediatype="audio" class="hidden" />
                     </label>
                   </div>
                 </div>
+              ` : ''}
+
+              ${restState.active ? `
+                <div class="rounded-xl px-3 py-1.5 flex items-center justify-between text-xs border ${showingClip ? 'bg-[var(--primary)]/30 border-[var(--primary)]/50 text-white' : 'bg-[var(--secondary)] border-[var(--border)]'}">
+                  <span class="font-semibold">Rest: <span class="font-mono tabular-nums">${formatClock(restState.remaining)}</span></span>
+                  <div class="flex gap-1">
+                    <button id="restPlusBtn" type="button" class="px-2 py-0.5 rounded border border-current/25">+15s</button>
+                    <button id="restSkipBtn" type="button" class="px-2 py-0.5 rounded bg-[var(--primary)] text-white font-semibold">Go</button>
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- SET 1 / SET 2 / SET 3 -->
+              ${setsBottomHtml}
+
+              <!-- PROMINENT TIMER BAR -->
+              <div class="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 border ${showingClip ? 'bg-white/10 border-white/20 backdrop-blur' : 'bg-[var(--background)] border-[var(--border)]'}">
+                <div class="flex items-center gap-1">
+                  <button type="button" data-durstep="-${stepDelta}" data-durkey="${tKey}" class="dur-step-btn w-7 h-7 rounded-lg border text-xs font-bold tap-active ${subtleBtn}">−</button>
+                  <span id="liveTimerDisplay" class="w-16 text-center text-lg font-mono font-bold tabular-nums">${formatClock(rem)}</span>
+                  <button type="button" data-durstep="${stepDelta}" data-durkey="${tKey}" class="dur-step-btn w-7 h-7 rounded-lg border text-xs font-bold tap-active ${subtleBtn}">+</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="resetExTimerBtn" type="button" class="px-2.5 py-1.5 rounded-lg border text-xs font-medium tap-active ${subtleBtn}">↺</button>
+                  <button id="toggleExTimerBtn" type="button" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-white text-xs font-bold tap-active">
+                    ${timerState.key === tKey && timerState.running ? "⏸ Pause" : "▶ Start"}
+                  </button>
+                </div>
               </div>
 
-              <!-- Bottom Action Bar -->
-              <div class="pt-1 space-y-1">
-                <div class="flex gap-2">
-                  <button id="completeExBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold tap-active">
-                    ${activeWorkoutIdx < plan.exercises.length - 1 ? "Done → Next ↑" : "Finish Workout ✓"}
-                  </button>
-                  <button id="skipExBtn" type="button" class="py-2.5 px-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold tap-active">Skip</button>
-                </div>
-                <div class="text-center text-xs text-[var(--muted-foreground)]">
-                  ${activeWorkoutIdx < plan.exercises.length - 1 ? "Swipe up for next exercise" : "Last step — tap Finish to return to Today"}
-                </div>
+              <!-- DONE / SKIP -->
+              <div class="flex gap-2">
+                <button id="completeExBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[var(--primary)] text-white text-sm font-semibold tap-active">
+                  ${activeWorkoutIdx < plan.exercises.length - 1 ? "Done → Next ↑" : "Finish Workout ✓"}
+                </button>
+                <button id="skipExBtn" type="button" class="py-2.5 px-3.5 rounded-xl border text-xs font-semibold tap-active ${subtleBtn}">Skip</button>
               </div>
             </div>
           </div>
@@ -1428,23 +1496,8 @@
       }).join("");
 
       return `
-        <div class="h-full flex flex-col overflow-hidden">
-          <!-- Fixed Minimal Reels Top Bar -->
-          <div class="shrink-0 flex items-center justify-between gap-2 px-3 py-2 bg-[var(--card)] border-b border-[var(--card-border)]">
-            <button id="openPlanListBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold tap-active">
-              ← Plan List
-            </button>
-            <span class="text-xs font-mono font-semibold tabular-nums">${activeWorkoutIdx + 1} / ${plan.exercises.length}</span>
-            <div class="flex items-center gap-1.5">
-              <button id="addExBtn" type="button" class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium tap-active">+</button>
-              <button id="editExBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium tap-active">Edit</button>
-            </div>
-          </div>
-
-          <!-- Vertical Snap-Scrolling Track -->
-          <div id="reelsTrack" class="reels-track flex-1 min-h-0 overflow-y-auto flex flex-col">
-            ${slidesHtml}
-          </div>
+        <div id="reelsTrack" class="reels-track h-full w-full overflow-y-auto flex flex-col bg-black">
+          ${slidesHtml}
         </div>
       `;
     }
@@ -1983,7 +2036,8 @@
           equipment: equip,
           note: note || "Controlled form.",
           clipUrl: clipUrl || undefined,
-          clipTitle: clipUrl && clipUrl === ex.clipUrl ? ex.clipTitle : undefined
+          clipTitle: clipUrl && clipUrl === ex.clipUrl ? ex.clipTitle : undefined,
+          userCustomClip: clipUrl !== (ex.clipUrl || "") ? true : ex.userCustomClip
         };
 
         const d = ensureDay(state.selectedDay);
@@ -2155,6 +2209,8 @@
         timerState.remaining -= 1;
         const disp = document.getElementById("liveTimerDisplay");
         if (disp) disp.textContent = formatClock(timerState.remaining);
+        const ringDisp = document.getElementById("liveTimerDisplayRing");
+        if (ringDisp) ringDisp.textContent = formatClock(timerState.remaining);
         const ring = document.getElementById("reelRingProgress");
         if (ring && timerState.total > 0) {
           const circ = 2 * Math.PI * 46;
@@ -2324,7 +2380,9 @@
     function render() {
       renderChrome();
       const main = document.getElementById("mainContent");
+      const hdr = document.querySelector("header");
       const inReels = state.activeTab === "workout" && workoutViewMode === "reels";
+      if (hdr) hdr.classList.toggle("hidden", inReels);
       main.className = inReels
         ? "flex-1 min-h-0 overflow-hidden p-0"
         : "flex-1 min-h-0 px-4 py-4 pb-6 space-y-4 overflow-y-auto overscroll-contain";
@@ -2527,7 +2585,47 @@
         const flipBtn = document.getElementById("flipReelTopBtn");
         if (flipBtn) flipBtn.onclick = () => {
           reelTopMode = reelTopMode === "clip" ? "timer" : "clip";
+          reelInteractMode = false;
           render();
+        };
+
+        const interactBtn = document.getElementById("toggleReelInteractBtn");
+        if (interactBtn) interactBtn.onclick = () => {
+          reelInteractMode = !reelInteractMode;
+          render();
+          showToast(reelInteractMode ? "Video controls unlocked (tap again to lock swipe)" : "Swipe navigation locked");
+        };
+
+        const recDockBtn = document.getElementById("toggleRecorderDockBtn");
+        if (recDockBtn) recDockBtn.onclick = () => {
+          reelShowRecorder = !reelShowRecorder;
+          render();
+        };
+
+        const rSoundBtn = document.getElementById("reelSoundBtn");
+        if (rSoundBtn) rSoundBtn.onclick = () => {
+          state.voiceCount = state.voiceCount === false ? true : false;
+          if (!state.voiceCount) cancelSpeech();
+          else speakText("Voice on", 1.15);
+          saveState();
+          render();
+        };
+
+        const prevBtn = document.getElementById("reelPrevBtn");
+        if (prevBtn) prevBtn.onclick = () => {
+          if (activeWorkoutIdx > 0) {
+            stopAllTimers(); stopRecordingStream();
+            activeWorkoutIdx -= 1; reelTopMode = "clip"; reelInteractMode = false; reelShowRecorder = false;
+            render();
+          }
+        };
+        const nextBtn = document.getElementById("reelNextBtn");
+        if (nextBtn) nextBtn.onclick = () => {
+          if (activeWorkoutIdx < plan.exercises.length - 1) {
+            stopAllTimers(); stopRecordingStream();
+            activeWorkoutIdx += 1; reelTopMode = "clip"; reelInteractMode = false; reelShowRecorder = false;
+            render();
+          }
         };
 
         const editExBtn = document.getElementById("editExBtn");
@@ -2547,6 +2645,8 @@
                 stopRecordingStream();
                 activeWorkoutIdx = newIdx;
                 reelTopMode = "clip";
+                reelInteractMode = false;
+                reelShowRecorder = false;
                 render();
               }
             }, 130);
