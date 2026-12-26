@@ -985,6 +985,7 @@
               <button id="exportJsonBtn" type="button" class="py-2 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold tap-active">Export JSON</button>
               <label class="py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium text-center cursor-pointer tap-active">Import JSON<input id="importJsonInput" type="file" accept="application/json" class="hidden" /></label>
             </div>
+            <button id="forceRefreshAppBtn" type="button" class="w-full py-2 rounded-xl border border-[var(--primary)] text-[var(--primary)] text-xs font-semibold tap-active">Check for App Update (keeps logs)</button>
             <button id="resetAllBtn" type="button" class="w-full py-2 rounded-xl border border-[var(--border)] text-[var(--error)] text-xs font-medium tap-active">Clear All Data</button>
           </div>
         </div>
@@ -1069,6 +1070,11 @@
             </div>
             <span class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-lg font-bold">▶</span>
           </button>
+
+          ${(plan.id === "sat" || plan.id === "sun") ? `
+            <div class="rounded-xl bg-[var(--secondary)] border border-[var(--border)] px-3 py-2 text-xs text-[var(--muted-foreground)] leading-snug">
+              <strong class="text-[var(--foreground)]">${plan.name} is ${plan.focus}</strong> in your PDF (no hard strength today). Want dumbbells, push-ups, pull-ups, or Lifeline? Tap <strong>Plan View</strong> below and pick <strong>Mon / Tue / Thu / Fri</strong>.
+            </div>` : ''}
 
           <button id="dashPlanViewBtn" type="button"
             class="w-full py-4 px-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] flex items-center justify-between gap-3 text-left tap-active">
@@ -1428,7 +1434,7 @@
     }
 
     function openProfileModal() {
-      openModal(`<div class="space-y-3 text-xs"><div class="flex items-center justify-between"><h3 class="text-base font-semibold">Plan Summary</h3><button id="closeModalBtn" type="button" class="text-[var(--muted-foreground)]">Close</button></div><p class="text-[var(--muted-foreground)]">${PLAN_META.profile} · ${PLAN_META.goal}</p><div class="flex flex-wrap gap-1.5"><span class="px-2 py-1 rounded bg-[var(--secondary)]">${PLAN_META.targets.kcal}</span><span class="px-2 py-1 rounded bg-[var(--secondary)]">${PLAN_META.targets.protein}</span><span class="px-2 py-1 rounded bg-[var(--secondary)]">8k–10k steps</span><span class="px-2 py-1 rounded bg-[var(--secondary)]">${PLAN_META.targets.sleep}</span></div><div><strong>Equipment:</strong> <span class="text-[var(--muted-foreground)]">${PLAN_META.equipment.join(" · ")}</span></div><div><strong>Food Rules:</strong><ul class="list-disc pl-4 text-[var(--muted-foreground)] space-y-0.5 mt-1">${PLAN_META.foodRules.map(r => `<li>${r}</li>`).join("")}</ul></div><div class="rounded-xl bg-[var(--secondary)] p-3 text-[var(--muted-foreground)]"><strong>Important:</strong> ${PLAN_META.safety}</div></div>`);
+      openModal(`<div class="space-y-3 text-xs"><div class="flex items-center justify-between"><h3 class="text-base font-semibold">Plan Summary <span class="text-xs font-mono text-[var(--muted-foreground)] font-normal">v7</span></h3><button id="closeModalBtn" type="button" class="text-[var(--muted-foreground)]">Close</button></div><p class="text-[var(--muted-foreground)]">${PLAN_META.profile} · ${PLAN_META.goal}</p><div class="flex flex-wrap gap-1.5"><span class="px-2 py-1 rounded bg-[var(--secondary)]">${PLAN_META.targets.kcal}</span><span class="px-2 py-1 rounded bg-[var(--secondary)]">${PLAN_META.targets.protein}</span><span class="px-2 py-1 rounded bg-[var(--secondary)]">8k–10k steps</span><span class="px-2 py-1 rounded bg-[var(--secondary)]">${PLAN_META.targets.sleep}</span></div><div><strong>Equipment:</strong> <span class="text-[var(--muted-foreground)]">${PLAN_META.equipment.join(" · ")}</span></div><div><strong>Food Rules:</strong><ul class="list-disc pl-4 text-[var(--muted-foreground)] space-y-0.5 mt-1">${PLAN_META.foodRules.map(r => `<li>${r}</li>`).join("")}</ul></div><div class="rounded-xl bg-[var(--secondary)] p-3 text-[var(--muted-foreground)]"><strong>Important:</strong> ${PLAN_META.safety}</div></div>`);
       document.getElementById("closeModalBtn").onclick = closeModal;
     }
 
@@ -1648,6 +1654,15 @@
         if (exp) exp.onclick = () => { state.plan = deepClone(WEEK_PLAN); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "daily-guide-backup.json"; a.click(); };
         const imp = document.getElementById("importJsonInput");
         if (imp) imp.onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); state = { ...defaultState(), ...p }; applyPlanFromState(state); saveState(); render(); showToast("Imported!"); } catch { showToast("Invalid JSON"); } }; r.readAsText(f); };
+        const fr = document.getElementById("forceRefreshAppBtn");
+        if (fr) fr.onclick = async () => {
+          showToast("Updating app...");
+          try {
+            if ("caches" in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+            if ("serviceWorker" in navigator) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); }
+          } catch (e) {}
+          location.href = location.pathname + "?v=" + Date.now();
+        };
         const rst = document.getElementById("resetAllBtn");
         if (rst) rst.onclick = () => { localStorage.removeItem(STORAGE_KEY); DAY_ORDER.forEach(x => WEEK_PLAN[x] = deepClone(BASE_WEEK_PLAN[x])); state = defaultState(); render(); showToast("Data cleared"); };
       }
@@ -1765,7 +1780,15 @@
   </script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+      let refreshed = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshed) { refreshed = true; location.reload(); }
+      });
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          if (reg && reg.update) reg.update();
+        }).catch(() => {});
+      });
     }
   </script>
 </body>
